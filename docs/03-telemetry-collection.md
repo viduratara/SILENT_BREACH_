@@ -2,7 +2,7 @@
 
 ## 1. Objective
 
-The objective of this stage is to establish endpoint telemetry collection using Sysmon and make the collected Windows security events searchable in Splunk Enterprise.
+The objective of this stage is to establish endpoint telemetry collection using Sysmon and make the collected Sysmon endpoint telemetry searchable in Splunk Enterprise.
 
 Sysmon provides detailed information about system activity, including process creation, process termination, file creation, and network connections.
 
@@ -18,7 +18,7 @@ Sysmon Service
 ↓  
 Microsoft-Windows-Sysmon/Operational  
 ↓  
-Splunk Universal Event Log Input  
+Local Splunk Enterprise WinEventLog Input 
 ↓  
 Splunk Index  
 ↓  
