@@ -13,7 +13,7 @@
 |---|---|---|---|
 | splunk-optimize.exe | splunkd.exe | NT SERVICE\Splunkd | Expected Splunk background activity |
 | hostname.exe | powershell.exe | Windows user | Controlled administrative activity |
-| Other observed processes | Record actual values | Record actual values | Pending assessment |
+| Other observed processes |  |  |  |
 
 ## 3. Expected Activity
 - Windows background processes
