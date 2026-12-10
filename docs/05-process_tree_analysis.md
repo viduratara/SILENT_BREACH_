@@ -39,7 +39,7 @@ instances were returned, with different ProcessGuids and the same parent.
 | 20:59:04.652 | 1 | whoami.exe created |
 | 20:59:04.685 | 5 | whoami.exe terminated |
 | 20:59:04.712 | 5 | PowerShell terminated |
-| [time] | n/a | Alert fired ([delay] after execution) |
+| 21:10:01  | n/a | Alert fired (11mins after execution) |
 
 ## 5. Process tree
 explorer.exe  [confirm after parent check]
