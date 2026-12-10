@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Alert | SB - Encoded PowerShell Execution |
-| Alert fired | [date, time, zone] |
+| Alert fired | 2026-12-10, 19:55:02, India Standard Time |
 | Host / User | SOC-LAB-W11 / labuser |
 | Analyst | Taraka Divya Ketha |
 | Verdict | **Benign: controlled lab simulation** (confidence: high) |
@@ -23,7 +23,7 @@ instances were returned, with different ProcessGuids and the same parent.
 ## 3. Evidence
 | ID | Evidence | Reference |
 |---|---|---|
-| E1 | Event 1: encoded PowerShell, PID 15840, [ProcessGuid], full CommandLine | [screenshot] |
+| E1 | Event 1: encoded PowerShell, PID 15840, ProcessGuid {601125dd-b612-6b1a-e407-000000006400}, full CommandLine: "C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand dwBoAG8AYQBtAGkA | [screenshot] |
 | E2 | Event 1: whoami.exe, PID 14468, ParentProcessGuid = E1 ProcessGuid | [screenshot] |
 | E3 | Event 11 x2: `__PSScriptPolicyTest_*` files in user Temp, created by E1 | [screenshot] |
 | E4 | Event 5: whoami.exe and E1 terminated | [screenshot] |
