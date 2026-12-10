@@ -3,13 +3,13 @@
 | | |
 |---|---|
 | Alert | SB - Encoded PowerShell Execution |
-| Alert fired | [date, time, zone] |
+| Alert fired | 2026-12-09, 21:10:01, India Standard Time |
 | Host / User | [host] / [user] |
-| Analyst | [name] |
+| Analyst | Taraka Divya Ketha |
 | Verdict | **Benign: controlled lab simulation** (confidence: high) |
 
 ## 1. Summary
-On [date], the alert fired for PowerShell started with an encoded command.
+On 2026-12-09, the alert fired for PowerShell started with an encoded command.
 Sysmon showed the command decodes to `whoami`, launched interactively under
 the logged-in user, with no network connections and no further activity
 beyond one short-lived child process. The activity was an authorized
@@ -23,7 +23,7 @@ instances were returned, with different ProcessGuids and the same parent.
 ## 3. Evidence
 | ID | Evidence | Reference |
 |---|---|---|
-| E1 | Event 1: encoded PowerShell, PID 15840, [ProcessGuid], full CommandLine | [screenshot] |
+| E1 | Event 1: encoded PowerShell, PID 15840, ProcessGuid {601125dd-73c0-6b19-d729-030000006200}, "C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand dwBoAG8AYQBtAGkA| [screenshot] |
 | E2 | Event 1: whoami.exe, PID 14468, ParentProcessGuid = E1 ProcessGuid | [screenshot] |
 | E3 | Event 11 x2: `__PSScriptPolicyTest_*` files in user Temp, created by E1 | [screenshot] |
 | E4 | Event 5: whoami.exe and E1 terminated | [screenshot] |
