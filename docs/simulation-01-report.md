@@ -21,14 +21,14 @@ with an encoded-command switch and 16+ Base64 characters). Two matching process
 instances were returned, with different ProcessGuids and the same parent.
 
 ## 3. Evidence
-| ID | Evidence | Reference |
+| S.No | Evidence | Reference |
 |---|---|---|
-| E1 | Event 1: encoded PowerShell, PID 15840, ProcessGuid {601125dd-b612-6b1a-e407-000000006400}, full CommandLine: "C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand dwBoAG8AYQBtAGkA | [screenshot] |
-| E2 | Event 1: whoami.exe, PID 14468, ParentProcessGuid = E1 ProcessGuid | [screenshot] |
-| E3 | Event 11 x2: `__PSScriptPolicyTest_*` files in user Temp, created by E1 | [screenshot] |
-| E4 | Event 5: whoami.exe and E1 terminated | [screenshot] |
-| E5 | Decoded command: `whoami` | [screenshot] |
-| E6 | No Event 3 for E1's ProcessGuid | [screenshot] |
+| 1 | EventID 1: encoded PowerShell, PID 15840, ProcessGuid {601125dd-b612-6b1a-e407-000000006400}, full CommandLine: "C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand dwBoAG8AYQBtAGkA | [screenshot] |
+| 2 | EventID 1: whoami.exe, PID 14468, ParentProcessGuid = E1 ProcessGuid | [screenshot] |
+| 3 | EventID 11 x2: `__PSScriptPolicyTest_*` files in user Temp, created by E1 | [screenshot] |
+| 4 | EventID 5: whoami.exe and E1 terminated | [screenshot] |
+| 5 | Decoded command: `whoami` | [screenshot] |
+| 6 | No EventID 3 for E1's ProcessGuid | [screenshot] |
 
 ## 4. Timeline ([date], [zone])
 | Time | Event | Observation |
