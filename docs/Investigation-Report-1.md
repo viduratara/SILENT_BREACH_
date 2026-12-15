@@ -7,7 +7,7 @@
 | Date | 2026-12-15 |
 | Time zone | India Standard Time, UTC+05:30 (shown on the Triggered Alerts page; cross-checked against the start time embedded in each ProcessGuid) |
 | Alert fired | 2026-12-15 13:05:02 India Standard Time |
-| Analyst | [Your name] |
+| Analyst | Taraka Divya Ketha |
 | Verdict | **Benign: controlled lab simulation** |
 | Confidence | High |
 
