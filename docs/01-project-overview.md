@@ -1,122 +1,216 @@
 # SILENT BREACH — Project Overview
 
-## 1. Introduction
+**Windows endpoint monitoring, investigation and detection lab (Sysmon + Splunk Enterprise)**
 
-SILENT BREACH is a hands-on Windows security monitoring and investigation project built using Sysmon and Splunk Enterprise.
+*Status as of 2026-12-15: work in progress. Simulation 1 is finished and documented; more simulations, a dashboard and further reports are planned.*
 
-The project focuses on collecting Windows endpoint telemetry, analyzing process execution activity, establishing normal system behavior, and investigating potentially suspicious activity through event correlation.
+---
 
-The objective is to develop practical Security Operations Center (SOC) investigation skills by working with real endpoint telemetry rather than relying exclusively on theoretical exercises.
+## 1. What is this project?
 
-## 2. Project Objectives
+SILENT BREACH is a home lab where I act like a junior SOC (Security Operations Center) analyst on one Windows 11 computer.
 
-The primary objectives are:
+I collect detailed activity logs from the computer, search them in Splunk, write a detection, run a **safe, harmless test** to trigger it, and then investigate the alert and write a report with evidence.
 
-- Build a Windows endpoint monitoring environment.
-- Collect detailed process execution telemetry using Sysmon.
-- Forward Windows Sysmon events into Splunk Enterprise.
-- Understand Windows process creation and termination.
-- Perform baseline analysis to identify normal system activity.
-- Investigate parent-child process relationships.
-- Correlate events using Process IDs and ProcessGUIDs.
-- Analyze process execution timelines.
-- Extend investigations to file activity and network connections.
-- Develop practical SPL searches for security investigations.
-- Document investigation methodology, evidence, and findings.
+My goal is not just to install tools. It is to show how I **think** when an alert fires: what happened, who did it, what else was going on, and whether it is harmless or dangerous.
 
-## 3. Project Architecture
+---
 
-The project uses a locally hosted Windows environment with Sysmon providing endpoint telemetry and Splunk Enterprise serving as the SIEM platform.
+## 2. Quick summary
 
-### Telemetry workflow
-
-Windows 11 Endpoint  
-↓  
-Sysmon  
-↓  
-Windows Event Log  
-↓  
-Splunk Enterprise  
-↓  
-SPL-based Investigation  
-↓  
-Security Findings and Documentation
-
-## 4. Technology Stack
-
-| Technology | Purpose |
+| | |
 |---|---|
-| Windows 11 | Endpoint environment |
-| Sysmon | Endpoint activity monitoring |
-| Windows Event Viewer | Inspect Sysmon operational events |
-| Splunk Enterprise | Log collection, indexing and analysis |
-| SPL | Search and investigation |
-| GitHub | Project documentation and portfolio |
+| **What I built** | A working pipeline: Windows → Sysmon → Splunk → search → alert → investigation report |
+| **Machine** | One Windows 11 laptop (8 GB RAM), no extra virtual machines |
+| **Tools** | Sysmon, Splunk Enterprise 10.4.0, SPL (Splunk's search language), PowerShell, GitHub |
+| **Detection built** | "SB - Encoded PowerShell Execution" |
+| **Test done** | Simulation 1: a harmless encoded PowerShell command (`whoami`), run twice |
+| **Result** | The alert fired about 2 minutes later. My investigation concluded: **benign, controlled lab simulation** |
+| **Full write-up** | [Investigation Report 01](06-investigation-report-01.md) |
 
-## 5. Investigation Scope
+---
 
-The project focuses on the following areas:
+## 3. Words I had to learn (simple glossary)
 
-### Process Monitoring
-- Sysmon Event ID 1 — Process Creation
-- Sysmon Event ID 5 — Process Termination
-- PID and ProcessGUID correlation
-- Parent-child process relationships
-- Process tree reconstruction
+| Term | What it means |
+|---|---|
+| **Telemetry** | The activity records a computer produces (which program started, what file was made, and so on) |
+| **Sysmon** | A Windows tool that records detailed activity, such as every program that starts and who started it |
+| **SIEM / Splunk** | Software that collects logs in one place so you can search them |
+| **SPL** | Splunk's search language |
+| **Process** | A running program |
+| **Parent / child process** | The program that started another one, and the program it started |
+| **PID** | A process number. Windows can **reuse** it later, so it is not always unique |
+| **ProcessGuid** | A Sysmon ID that is unique to one process instance. I use it to follow a process safely |
+| **Baseline** | What normal activity looks like, so unusual activity stands out |
+| **Detection** | A search that looks for suspicious behaviour. It points to something worth checking, but it is not proof |
+| **Triage** | Deciding whether an alert is benign, suspicious or inconclusive, using evidence |
+| **False positive** | An alert that fires on harmless activity |
 
-### File Activity
-- Sysmon Event ID 11 — File Create
-- Identification of relevant file creation activity
-- Correlation with process execution
+One idea I keep in mind: **collecting telemetry is not the same as detecting threats.** Sysmon collects. A detection is what I write to find something in it.
 
-### Network Activity
-- Sysmon Event ID 3 — Network Connection
-- Identification of processes associated with network connections
-- Process-to-network event correlation
+---
 
-Additional event categories may be incorporated as the investigation develops.
+## 4. How it works
 
-## 6. Investigation Methodology
+```mermaid
+flowchart LR
+    A[Windows 11 host<br/>SOC-LAB-W11] --> B[Sysmon<br/>custom config]
+    B --> C[Windows Event Log<br/>Sysmon/Operational]
+    C --> D[Splunk Enterprise<br/>index: silent_breach]
+    D --> E[SPL searches<br/>and a scheduled alert]
+    E --> F[Triage and<br/>investigation report]
+```
 
-The project follows a structured investigation workflow:
+1. **Windows** produces activity.
+2. **Sysmon** records the activity I told it to record (see section 6).
+3. The records go into the **Windows Event Log** channel `Microsoft-Windows-Sysmon/Operational`.
+4. **Splunk** reads that channel into one index called `silent_breach`.
+5. I **search** the data with SPL, and a **scheduled alert** runs a detection every 5 minutes.
+6. When the alert fires, I **investigate** and write a report.
 
-1. Configure the endpoint monitoring environment.
-2. Collect Sysmon telemetry.
-3. Verify event ingestion into Splunk.
-4. Establish a baseline of normal system activity.
-5. Extract and analyze relevant event fields.
-6. Investigate process execution and relationships.
-7. Correlate process, file, and network activity.
-8. Document evidence and investigation findings.
+More detail: [Lab Environment](02-lab-environment.md) and [Telemetry Collection](03-telemetry-collection.md).
 
-## 7. Project Status
+---
 
-The following stages have been completed or initiated:
+## 5. Safety rules I follow
 
-- Windows endpoint and Sysmon setup.
-- Splunk Enterprise installation.
-- Sysmon event ingestion.
-- Dedicated index investigation.
-- Baseline process and event analysis.
-- Initial ProcessGUID correlation.
+- Everything runs on my own machine, and nothing is exposed to the internet.
+- Splunk Web (port 8000) and Splunk's management port (8089) listen **only on 127.0.0.1** (localhost). I found 8089 listening on all interfaces at first and fixed it.
+- I use **only safe, harmless test activity**, such as encoding the command `whoami`. No real malware, ever.
+- I never call something malicious without evidence.
+- Screenshots are cropped and personal identifiers are covered.
 
-Process-tree reconstruction and cross-event investigation are ongoing.
+---
 
-## 8. Expected Outcomes
+## 6. What my Sysmon setup collects
 
-By completing this project, I aim to demonstrate practical skills in:
+Sysmon runs with my own small configuration file: [`config/silentbreach.xml`](../config/silentbreach.xml).
 
-- Windows endpoint telemetry analysis.
-- SIEM log investigation.
-- SPL search development.
-- Process execution analysis.
-- Event correlation and timeline reconstruction.
-- Evidence-based security investigation.
-- Technical documentation.
+| Sysmon Event ID | What it records | What I collect |
+|---|---|---|
+| 1 | Process created | Everything |
+| 5 | Process terminated | Everything |
+| 3 | Network connection | Only from `powershell.exe`, `pwsh.exe`, `cmd.exe`, `wscript.exe`, `cscript.exe`, `mshta.exe` |
+| 11 | File created | Only in `\AppData\Local\Temp\` and `\Downloads\` |
 
-## 9. Project Scope and Safety
+I chose these on purpose. Logging every network connection and every file on an 8 GB laptop would create a lot of noise and use a lot of disk. Other event types, such as DNS queries (Event ID 22), are **not collected yet**.
 
-This is a controlled home lab project using a Windows endpoint and locally collected telemetry.
+---
 
-The project emphasizes safe, observable system activity and evidence-based investigation. Normal administrative activity is not classified as malicious without supporting indicators.
+## 7. The detection I built
 
+**SB - Encoded PowerShell Execution**
+
+- **Idea:** attackers often hide PowerShell commands as Base64 text (`-EncodedCommand`). Administrators sometimes do this too, so it is a reason to look, not proof of an attack.
+- **How it works:** it looks at process-creation events for `powershell.exe` or `pwsh.exe` where the command line has an encoded-command switch followed by 16 or more Base64 characters.
+- **Alert settings:** runs every 5 minutes over the last 15 minutes, severity Medium.
+- **Search used:**
+
+```spl
+index=silent_breach EventID=1 (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
+| regex CommandLine="(?i)\s-(e|ec|en|enc|encodedcommand)\s+[A-Za-z0-9+/=]{16,}"
+| table _time host User ParentImage Image CommandLine ProcessGuid
+```
+
+**Known limits (I am not hiding these):**
+
+- It can miss encoded content passed another way, such as through `-Command` with a Base64 decode inside.
+- It matches the file path, so a renamed copy of `powershell.exe` could slip past. Checking Sysmon's `OriginalFileName` field is a planned improvement.
+- It will not catch very short encoded strings.
+
+---
+
+## 8. Simulation 1 and what I found
+
+I ran this harmless test twice, 8 seconds apart: an encoded command that decodes to `whoami`.
+
+| Question | Answer from the evidence |
+|---|---|
+| Did the alert fire? | Yes, at 13:05:02, about 2 minutes after the runs |
+| What was the command? | It decodes to `whoami`, which only prints the current user name |
+| Who started it? | An interactive PowerShell window, which was opened from `explorer.exe` about a minute earlier |
+| What else did it start? | Only `whoami.exe` |
+| Any network activity? | No Event 3 for either run, and I proved Event 3 logging works for PowerShell |
+| Anything else odd on the machine at that time? | I reviewed all 16 process starts in a 4-minute window. Nothing unexpected |
+| **Verdict** | **Benign: controlled lab simulation** |
+
+The report lists every piece of evidence (E0 to E10) with screenshots: [Investigation Report 01](06-investigation-report-01.md).
+
+---
+
+## 9. Problems I solved along the way
+
+| Problem | What I did | What I learned |
+|---|---|---|
+| Sysmon events did not show up in Splunk at first | Checked the event channel and the Splunk input settings | Always check the data is arriving before trusting any search |
+| Events were landing in two indexes | Traced where the data was going and made `silent_breach` the only destination | One source should go to one index, or counts get doubled |
+| Splunk's management port listened on all network interfaces while the web page was localhost-only | Set `SPLUNK_BINDIP=127.0.0.1` (backup taken first) and confirmed with `netstat` | Web and the management port have separate settings |
+| Some fields were blank on new event types | Replaced my hand-made extraction with one generic rule that turns every Sysmon `<Data Name='...'>` item into a field | A pattern built from one sample event can break on other event types. And a field can be blank simply because that event type does not have it |
+| Counts split the same program into two rows | Noticed `C:\WINDOWS\...` and `C:\Windows\...` are the same file | Search results are case-sensitive when grouping. Use `lower()` |
+| One rule creates a lot of noise | Found 64 PowerShell "policy test" file events across my data | Good detections need tuning. Planned for the refinement stage |
+
+---
+
+## 10. Skills this project shows (with proof)
+
+| Skill | Where to see it |
+|---|---|
+| Writing a Sysmon configuration and explaining each rule | [`config/silentbreach.xml`](../config/silentbreach.xml), [Telemetry Collection](03-telemetry-collection.md) |
+| Searching and correlating logs in Splunk | The searches in [Investigation Report 01](06-investigation-report-01.md) |
+| Following processes with ProcessGuid, not just PID | [Process Tree Analysis](05-process-tree-analysis.md) |
+| Building and testing a detection | Section 7 above |
+| Triage with a clear verdict and limits | [Investigation Report 01](06-investigation-report-01.md) |
+| Troubleshooting and hardening | Section 9 above |
+| Clear documentation with evidence | Every file in `docs/` |
+
+---
+
+## 11. Roadmap
+
+- [x] Lab setup and Sysmon installation
+- [x] Splunk ingestion into a single index (`silent_breach`)
+- [x] Splunk locked to localhost
+- [x] Custom Sysmon configuration (process, network and file events)
+- [x] Generic field extraction for all Sysmon events
+- [x] Detection 1 built, saved as an alert, and seen firing
+- [x] Simulation 1 and Investigation Report 01
+- [ ] Baseline report rebuilt from real data (in progress, see [Baseline Report](04-baseline-report.md))
+- [ ] Simulation 2: a burst of reconnaissance commands (`whoami`, `ipconfig`, `systeminfo`, `net user`)
+- [ ] Simulation 3: a harmless script launched from a user-writable folder
+- [ ] Detection tuning to reduce noise
+- [ ] SOC-style Splunk dashboard (only panels that help an investigation)
+- [ ] Two more investigation reports
+- [ ] Final README, architecture diagram and interview notes
+
+---
+
+## 12. What I am *not* claiming
+
+- This is a **one-computer home lab**, not a company network.
+- It tests **harmless simulations**, not real attacks, so it says nothing about how my detections handle real malware.
+- My detection has gaps, and they are written down.
+- I do not collect registry changes, most network activity, or PowerShell script logging yet, so I do not claim to see those.
+
+---
+
+## 13. Repository guide
+
+```
+SILENT_BREACH_/
+├── config/
+│   └── silentbreach.xml          Sysmon configuration
+├── detections/
+│   └── encoded-powershell.spl    Detection 1 search
+├── docs/
+│   ├── 01-project-overview.md    (this file)
+│   ├── 02-lab-environment.md
+│   ├── 03-telemetry-collection.md
+│   ├── 04-baseline-report.md
+│   ├── 05-process-tree-analysis.md
+│   └── 06-investigation-report-01.md
+└── evidence/
+    └── report-01/                Cropped screenshots (E0 to E10)
+```
+
+*Technical details change as the lab grows, so check each document's own status notes for the latest.*
