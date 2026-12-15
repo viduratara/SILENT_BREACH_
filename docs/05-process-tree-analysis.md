@@ -4,7 +4,7 @@
 |---|---|
 | Alert | SB - Encoded PowerShell Execution |
 | Alert fired | 2026-12-09, 21:10:01, India Standard Time |
-| Host / User | [host] / [user] |
+| Host / User | SOC-LAB-W11 / soc-lab-w11/labuser |
 | Analyst | Taraka Divya Ketha |
 | Verdict | **Benign: controlled lab simulation** (confidence: high) |
 
