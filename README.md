@@ -200,7 +200,7 @@ The report lists every piece of evidence (E0 to E10) with screenshots: [Investig
 SILENT_BREACH_/
 ├── config/
 │   └── silentbreach.xml          Sysmon configuration
-├── detections/
+├── detections-rules/
 │   └── encoded-powershell.spl    Detection 1 search
 ├── docs/
 │   ├── 01-project-overview.md    (this file)
