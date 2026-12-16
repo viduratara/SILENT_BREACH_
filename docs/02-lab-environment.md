@@ -25,7 +25,7 @@ Storage availability varies depending on the system's other workloads and instal
 | Software | Version / Details | Purpose |
 |---|---|---|
 | Windows 11 | Host operating system | Endpoint |
-| Sysmon | Version 10.0.26 | Endpoint telemetry |
+| Sysmon | File version 10.0.26100.8521, schema 4.91 | Endpoint telemetry |
 | Splunk Enterprise | Version 10.4.0 | SIEM and log analysis |
 | Windows Event Viewer | Built-in Windows utility | Inspect event logs |
 | PowerShell | Windows PowerShell | System administration and test activity |
@@ -61,7 +61,7 @@ Splunk Enterprise is installed locally on the Windows host.
 
 Installation directory:
 
-`D:\Splunk\libfiles\packages`
+`D:\Splunk`
 
 Splunk version:
 
@@ -81,13 +81,12 @@ The Splunk Web interface is accessed locally through:
 
 ### Network Exposure
 
-Splunk Web was configured to listen on the IPv4 loopback interface.
+| Port | Purpose | Listening address |
+|---|---|---|
+| 8000 | Splunk Web | `127.0.0.1` |
+| 8089 | Splunk management | `127.0.0.1` |
 
-Observed listening behavior:
-
-`127.0.0.1:8000`
-
-This restricts direct access to the Splunk Web interface through the machine's loopback interface rather than exposing it on the network.
+Port 8089 was first found listening on `0.0.0.0` (all interfaces). It was bound to localhost by setting `SPLUNK_BINDIP=127.0.0.1` in `splunk-launch.conf`, after taking a backup of the file. Ingestion was verified after the restart.
 
 ## 6. Lab Architecture
 
@@ -119,4 +118,3 @@ The following checks were performed during setup:
 The lab runs on an 8 GB RAM system. Therefore, the project prioritizes lightweight, single-host monitoring instead of deploying multiple resource-intensive virtual machines.
 
 Splunk Web access is restricted to localhost for local investigation.
-
