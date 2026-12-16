@@ -2,7 +2,7 @@
 
 **Windows endpoint monitoring, investigation and detection lab (Sysmon + Splunk Enterprise)**
 
-*Status as of 2026-12-15: work in progress. Simulation 1 is finished and documented; more simulations, a dashboard and further reports are planned.*
+*Status as of 2026-12-16: work in progress. Simulation 1 is finished and documented; more simulations, a dashboard and further reports are planned.*
 
 ---
 
@@ -79,13 +79,12 @@ More detail: [Lab Environment](02-lab-environment.md) and [Telemetry Collection]
 - Splunk Web (port 8000) and Splunk's management port (8089) listen **only on 127.0.0.1** (localhost). I found 8089 listening on all interfaces at first and fixed it.
 - I use **only safe, harmless test activity**, such as encoding the command `whoami`. No real malware, ever.
 - I never call something malicious without evidence.
-- Screenshots are cropped and personal identifiers are covered.
 
 ---
 
 ## 6. What my Sysmon setup collects
 
-Sysmon runs with my own small configuration file: [`config/silentbreach.xml`](../config/silentbreach.xml).
+Sysmon runs with my own small configuration file: `silentbreach.xml` (schema 4.91).
 
 | Sysmon Event ID | What it records | What I collect |
 |---|---|---|
@@ -156,7 +155,7 @@ The report lists every piece of evidence (E0 to E10) with screenshots: [Investig
 
 | Skill | Where to see it |
 |---|---|
-| Writing a Sysmon configuration and explaining each rule | [`config/silentbreach.xml`](../config/silentbreach.xml), [Telemetry Collection](03-telemetry-collection.md) |
+| Writing a Sysmon configuration and explaining each rule | [Telemetry Collection](03-telemetry-collection.md) |
 | Searching and correlating logs in Splunk | The searches in [Investigation Report 01](06-investigation-report-01.md) |
 | Following processes with ProcessGuid, not just PID | [Process Tree Analysis](05-process-tree-analysis.md) |
 | Building and testing a detection | Section 7 above |
@@ -175,7 +174,7 @@ The report lists every piece of evidence (E0 to E10) with screenshots: [Investig
 - [x] Generic field extraction for all Sysmon events
 - [x] Detection 1 built, saved as an alert, and seen firing
 - [x] Simulation 1 and Investigation Report 01
-- [ ] Baseline report rebuilt from real data (in progress, see [Baseline Report](04-baseline-report.md))
+- [x] Baseline report rebuilt from real data (in progress, see [Baseline Report](04-baseline-report.md))
 - [ ] Simulation 2: a burst of reconnaissance commands (`whoami`, `ipconfig`, `systeminfo`, `net user`)
 - [ ] Simulation 3: a harmless script launched from a user-writable folder
 - [ ] Detection tuning to reduce noise
@@ -198,9 +197,7 @@ The report lists every piece of evidence (E0 to E10) with screenshots: [Investig
 
 ```
 SILENT_BREACH_/
-├── config/
-│   └── silentbreach.xml          Sysmon configuration
-├── detections/
+├── detections-rules/
 │   └── encoded-powershell.spl    Detection 1 search
 ├── docs/
 │   ├── 01-project-overview.md    (this file)
