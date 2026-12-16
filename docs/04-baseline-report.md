@@ -1,38 +1,45 @@
 # SILENT BREACH – Baseline Analysis Report
 
-## 1. Environment
-- OS: Windows 11
-- SIEM: Splunk Enterprise
-- Telemetry: Sysmon
-- Index: silent_breach
-- Analysis: Normal system activity
+*Status: preliminary. This is a short snapshot, not a full baseline of normal activity.*
+
+## 1. Scope
+
+| Item | Value |
+|---|---|
+| Host | `SOC-LAB-W11` (Windows 11) |
+| Data | Sysmon Event ID 1 in index `silent_breach` |
+| Window | 2026-12-15, 13:01:00 to 13:05:00 (UTC+05:30) |
+| Filter | Excluded events whose Image or ParentImage is under the Splunk folder |
+| Result | 16 process creations |
+
+The window overlaps Simulation 1, so test activity is separated below. Source: evidence [E10](../evidence/report-01/E10_surrounding-window.png).
 
 ## 2. Observations
 
-| Process | Parent Process | User | Classification |
+| Group | Count | Examples | Assessment |
 |---|---|---|---|
-| splunk-optimize.exe | splunkd.exe | NT SERVICE\Splunkd | Expected Splunk background activity |
-| hostname.exe | powershell.exe | Windows user | Controlled administrative activity |
-| Other observed processes |  |  |  |
+| Simulation 1 | 6 | PowerShell console, `conhost.exe`, two encoded runs, two `whoami.exe` | Controlled test, not baseline |
+| Windows background | 7 | `dllhost.exe`, `RuntimeBroker.exe`, `backgroundTaskHost.exe`, `smartscreen.exe` | Expected |
+| Windows Terminal | 2 | Terminal components | Expected |
+| User application | 1 | `Notepad.exe` from `explorer.exe` | Opened by the lab operator |
 
-## 3. Expected Activity
-- Windows background processes
-- Splunk background maintenance
-- Normal PowerShell and CMD activity
-- Routine user application execution
+## 3. Other Observations
+
+- Splunk's own processes are the most frequent Event ID 1 entries in this lab, so they are filtered during review and kept in the index.
+- `__PSScriptPolicyTest_*` files appear 64 times across all collected data, from `powershell.exe` and `sdiagnhost.exe`. This is a tuning candidate.
+- The same binary is logged as both `C:\\WINDOWS\\...` and `C:\\Windows\\...`, so group on `lower(Image)`.
 
 ## 4. Unexplained Activity
-No confirmed malicious activity identified during this baseline exercise.
 
-Any process that could not be confidently explained should be recorded here for further investigation.
+No unexpected process creations were identified in this window. This says nothing about activity outside it.
 
-## 5. Noise Assessment
-- Sysmon captures normal system activity.
-- Splunk background processes contribute to event volume.
-- SPL filtering helps isolate relevant process activity.
-- Original telemetry is preserved.
+## 5. Limitations and Next Step
 
-## 6. Conclusion
-The initial baseline established visibility into normal Windows process execution, user activity, command lines and parent-child relationships.
+Four minutes on one host cannot define normal behaviour. The next step is a longer capture with no test activity, summarised by process and parent:
 
-Further controlled simulations will be performed to evaluate detection and investigation capabilities.
+```spl
+index=silent_breach EventID=1
+| eval process=lower(Image), parent=lower(ParentImage)
+| stats count by process parent
+| sort - count
+```
