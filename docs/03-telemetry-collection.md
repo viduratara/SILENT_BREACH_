@@ -33,6 +33,14 @@ Sysmon was installed as a standalone utility on the Windows endpoint.
 - Executable: `C:\Windows\System32\Sysmon.exe`
 - Service name: `Sysmon`
 - Service status: Running
+- Schema version: 4.91
+- Configuration: custom `silentbreach.xml` (the initial install used the built-in defaults)
+
+| Event ID | Collection rule |
+|---|---|
+| 1, 5 | All process creations and terminations |
+| 3 | Only `powershell.exe`, `pwsh.exe`, `cmd.exe`, `wscript.exe`, `cscript.exe`, `mshta.exe` |
+| 11 | Only files created in Temp and Downloads folders |
 
 ### Event Channel
 
@@ -62,7 +70,7 @@ disabled = 0
 renderXml = 1
 ```
 
-The effective index assignment should be verified against the active Splunk configuration.
+Sysmon events are routed to the `silent_breach` index. Older copies from earlier setup remain in `main`, so project searches specify the index.
 
 ### Configuration Explanation
 
@@ -87,7 +95,7 @@ Example search:
 
 ```spl
 index=silent_breach
-| stats count by EventCode
+| stats count by EventID
 | sort - count
 ```
 
@@ -105,39 +113,26 @@ The following validation activities were performed:
 6. Verified that events were searchable in Splunk.
 7. Confirmed the availability of process-related event records.
 
-## 7. Sysmon Event Categories
+## 7. Field Extraction
 
-The following event types are relevant to the project:
+A field extraction built by hand from one sample event did not work reliably across event types. It was replaced by a generic rule (`REPORT-sysmon_data_kv`) that turns each Sysmon `<Data Name='...'>` item into a search field. A field can still be blank when an event type does not have it (Event 11 has no destination fields).
 
-| Event ID | Event Description | Investigation Use |
-|---|---|---|
-| 1 | Process Create | Process execution and parent-child relationships |
-| 3 | Network Connection | Process-associated network activity |
-| 5 | Process Terminated | Process lifecycle analysis |
-| 11 | File Create | File creation monitoring |
-| 22 | DNS Query | DNS activity investigation |
+## 8. Sysmon Event Categories
 
-The presence and collection of each event category must be validated before using it in an investigation.
+| Event ID | Event | Investigation use | Collected |
+|---|---|---|---|
+| 1 | Process Create | Execution and parent-child relationships | Yes |
+| 3 | Network Connection | Process network activity | Listed processes only |
+| 5 | Process Terminated | Process lifecycle | Yes |
+| 11 | File Create | File activity | Temp and Downloads only |
+| 22 | DNS Query | DNS activity | Not collected yet |
 
-## 8. Telemetry Collection Challenges
+## 9. Challenges
 
-During setup, troubleshooting was required to establish reliable communication between Sysmon and Splunk.
+- Sysmon events did not appear in Splunk at first; the event channel and input settings had to be checked.
+- Events were landing in two indexes; new events now go only to `silent_breach`.
+- Splunk service and Web interface issues had to be resolved.
 
-Challenges included:
+## 10. Current Outcome
 
-- Verifying the correct Windows Event Log channel.
-- Troubleshooting Splunk input configuration.
-- Checking effective configuration using Splunk diagnostic commands.
-- Resolving Splunk service and Web interface issues.
-- Verifying that events were indexed in the intended project index.
-
-These checks helped establish the endpoint telemetry collection pipeline.
-
-## 9. Current Outcome
-
-The Sysmon Operational event channel is generating events, and Sysmon telemetry is available for searching in the `silent_breach` Splunk index.
-
-Process creation and termination events have been used for initial baseline analysis and process correlation.
-
-Further investigation will extend the collected telemetry into process-tree reconstruction, file activity, and network activity analysis.
-
+Sysmon telemetry is searchable in `silent_breach`. It has been used to build one detection and to complete [Investigation Report 01](06-investigation-report-01.md).
