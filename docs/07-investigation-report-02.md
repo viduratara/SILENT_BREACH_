@@ -1,43 +1,53 @@
 # Investigation Report 02: PowerShell File Download
 
 **Project:** Silent Breach (home SOC lab)
-**Date of activity:** 24 December 2026 (local lab time)
+**Date of activity:** 24 December 2026, times in IST
 **Host / user:** SOC-LAB-W11 / LabUser
 **Activity type:** Authorised, locally generated simulation
 
 ## 1. Summary
-A child PowerShell process used `Invoke-WebRequest` to download `update.txt` from a web server on the same machine (127.0.0.1:8080) into the Downloads folder. The file was a harmless text file and was not executed.
+A child PowerShell process used `Invoke-WebRequest` to download `update.txt` from a web server on the same machine (127.0.0.1:8080) into the Downloads folder. The file was harmless text and was not executed. The scheduled alert fired.
 
 ## 2. Scenario
-This is stage 2 of the Silent Breach storyline: after running code, an intruder brings a file onto the machine. A Python `http.server` bound to localhost stood in for the attacker's server.
-
-Command used:
+Stage 2 of the Silent Breach storyline: after running code, an intruder brings a file onto the machine. A Python `http.server` bound to localhost stood in for the attacker's server.
 
 ```
-powershell.exe -NoProfile -Command "Invoke-WebRequest -Uri http://127.0.0.1:8080/update.txt -OutFile $env:USERPROFILE\Downloads\update.txt -UseBasicParsing"
+powershell.exe -NoProfile -Command "Invoke-WebRequest -Uri http://127.0.0.1:8080/update.txt -OutFile $env:USERPROFILE\Downloads\update.txt -UseBasicParsing; Start-Sleep -Seconds 15"
 ```
 
-## 3. Timeline (representative run)
-ProcessGuid: `{601125dd-cf98-6b2c-2331-010000006600}`
+`Start-Sleep` keeps the process open briefly after the download.
 
-| Time | Source | Event | Detail |
-|---|---|---|---|
-| 13:24:00.275 | Sysmon ID 1 | Process created | powershell.exe with `Invoke-WebRequest`; parent powershell.exe |
-| 13:24:00.519 | Sysmon ID 11 | File created | `__PSScriptPolicyTest_*.ps1` in Temp |
-| 13:24:00.521 | Sysmon ID 11 | File created | `__PSScriptPolicyTest_*.psm1` in Temp |
-| 13:24:01 | Web server log | Request served | `GET /update.txt` returned 200 |
-| 13:24:01.179 | Sysmon ID 11 | File created | `%USERPROFILE%\Downloads\update.txt` |
-| 13:24:01.319 | Sysmon ID 5 | Process ended | powershell.exe |
+## 3. Timeline
+ProcessGuid: `{601125dd-3978-6b2d-2271-010000006600}`
+
+| Time | Source | Detail |
+|---|---|---|
+| 20:55:44.941 | Sysmon ID 1 | powershell.exe created; parent powershell.exe |
+| 20:55:45.028 | Sysmon ID 11 | `__PSScriptPolicyTest_*.ps1` created in Temp |
+| 20:55:45.029 | Sysmon ID 11 | `__PSScriptPolicyTest_*.psm1` created in Temp |
+| 20:55:45 | Web server log | `GET /update.txt` returned 200 |
+| 20:55:45.447 | Sysmon ID 11 | `%USERPROFILE%\Downloads\update.txt` created |
+| 20:55:46.884 | Sysmon ID 3 | Connection to 127.0.0.1:8080 |
+| 20:56:00.501 | Sysmon ID 5 | powershell.exe ended |
+| 21:05:01 | Splunk | Alert triggered (Medium) |
 
 ## 4. Analysis
-- The command line shows the source URL and the destination path.
-- The parent is an interactive PowerShell window, which matches how the test was launched.
-- The two `__PSScriptPolicyTest_` files are normally created by PowerShell when it checks script execution policy. They are not the downloaded payload.
-- **No Sysmon Event ID 3 (network connection) appears for this process**, although my config is meant to log connections from PowerShell. The connection is confirmed by the web server log instead. The cause has not been determined.
-- The same command appears in 8 process creation events between 10:09 and 13:32. These were repeated test runs. The server log screenshot shows 5 successful requests.
+- The command line shows the source URL and destination path.
+- The server log, network event and file creation event all support the download.
+- The network event is timestamped after the file creation. I rely on the server log for when the request was served.
+- The parent is an interactive PowerShell window, matching how the test was launched.
+- The `__PSScriptPolicyTest_` files are normally created by PowerShell's script policy check and are not the payload.
+- In earlier runs without the pause, I found no Event ID 3 for the process I checked, although network logging was enabled for powershell.exe. The cause is not confirmed.
 
-## 5. Detection
-Alert name: **SB - PowerShell File Download**
+## 5. Investigation and detection
+Search used to find download processes without knowing the file name:
+
+```
+index=silent_breach EventID=1 Image="*\\powershell.exe" CommandLine="*Invoke-WebRequest*"
+| table _time Image CommandLine ParentImage ProcessGuid User
+```
+
+Alert **SB - PowerShell File Download**:
 
 ```
 index=silent_breach EventID=1 (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
@@ -45,10 +55,13 @@ index=silent_breach EventID=1 (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
 | table _time host User ParentImage CommandLine ProcessGuid
 ```
 
-Schedule: cron `*/5 * * * *`, triggers when results are greater than 0.
+Schedule: cron `*/5 * * * *`, searching from 10 to 5 minutes ago; triggers when results are greater than 0; adds to Triggered Alerts.
 
-**Test result:** the search returned exactly one event for the 13:20 to 13:25 window, matching the 13:24 run.
-**Alert firing:** not yet verified.
+| Test | Expected | Result |
+|---|---|---|
+| `Get-Date` (logged by Sysmon) | No match | No match |
+| Download command | One match | One match |
+| Scheduled alert | Fires | Fired at 21:05:01 |
 
 ## 6. MITRE ATT&CK
 | Technique | Name | Note |
@@ -64,23 +77,23 @@ Schedule: cron `*/5 * * * *`, triggers when results are greater than 0.
 2. Isolate the host if they did not.
 3. Hash and analyse the downloaded file without running it.
 4. Block the source address or domain.
-5. Search for later execution of the file and for the same URL on other hosts.
+5. Check for execution of the file and the same URL on other hosts.
 
 ## 9. Limitations
-- Only command-line text is matched, so encoded commands, commands typed into an open PowerShell window, `curl.exe` and other download tools can be missed.
+- The rule matches command-line text only, so it can miss encoded commands, commands typed into an open PowerShell window, `curl.exe` and other tools.
 - Legitimate admin scripts that download files will also match.
-- Localhost traffic does not reproduce a real external connection (no DNS lookup or remote IP reputation).
+- Localhost traffic does not reproduce a real external connection (no DNS or IP reputation).
 
-## 10. Next steps
-- Find out why Event ID 3 was not recorded.
-- Verify the alert in Triggered Alerts.
-- Run a benign command (`Get-Date`) and confirm it does not match.
-
-## 11. Evidence
-![Server started](../evidence/sim2/S2-01_server_started.png)
-![Download command](../evidence/sim2/S2-02_download_command.png)
-![Server request log](../evidence/sim2/S2-03_server_request_log.png)
-![Process creation events](../evidence/sim2/S2-04_process_creation.png)
-![Process timeline](../evidence/sim2/S2-05_timeline.png)
-![Detection result](../evidence/sim2/S2-06_detection_results.png)
-![Alert configuration](../evidence/sim2/S2-07_alert_config.png)
+## 10. Evidence
+![Lab check](../evidence/sim2/S2-01_lab_check.png)
+![Server started](../evidence/sim2/S2-02_server_started.png)
+![Benign command logged](../evidence/sim2/S2-04_benign_logged.png)
+![Benign command not matched](../evidence/sim2/S2-05_benign_no_match.png)
+![Download command](../evidence/sim2/S2-06_download_command.png)
+![Server request log](../evidence/sim2/S2-07_server_request_log.png)
+![Process creation](../evidence/sim2/S2-08_process_creation.png)
+![Network event](../evidence/sim2/S2-09_network_event.png)
+![Process timeline](../evidence/sim2/S2-10_timeline.png)
+![Detection result](../evidence/sim2/S2-11_detection_results.png)
+![Alert configuration](../evidence/sim2/S2-12_alert_config.png)
+![Alert triggered](../evidence/sim2/S2-13_alert_triggered.png)
