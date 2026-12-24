@@ -1,10 +1,9 @@
 # Investigation Report 02: PowerShell File Download
 
-**Project:** Silent Breach (home SOC lab)
-**Date of activity:** 24 December 2026, times in IST
-**Host / user:** SOC-LAB-W11 / LabUser
-**Activity type:** Authorised, locally generated simulation
-
+- **Project:** Silent Breach (home SOC lab)
+- **Date of activity:** 24 December 2026, times in IST
+- **Host / user:** SOC-LAB-W11 / LabUser
+- **Activity type:** Authorised, locally generated simulation
 ## 1. Summary
 A child PowerShell process used `Invoke-WebRequest` to download `update.txt` from a web server on the same machine (127.0.0.1:8080) into the Downloads folder. The file was harmless text and was not executed. The scheduled alert fired.
 
