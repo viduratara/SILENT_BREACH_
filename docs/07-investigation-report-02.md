@@ -84,15 +84,18 @@ Schedule: cron `*/5 * * * *`, searching from 10 to 5 minutes ago; triggers when 
 - Localhost traffic does not reproduce a real external connection (no DNS or IP reputation).
 
 ## 10. Evidence
-![Lab check](../evidence/report-02/S2-01_lab_check.png)
-![Server started](../evidence/report-02/S2-02_server_started.png)
-![Benign command logged](../evidence/report-02/S2-04_benign_logged.png)
-![Benign command not matched](../evidence/report-02/S2-05_benign_no_match.png)
-![Download command](../evidence/report-02/S2-06_download_command.png)
-![Server request log](../evidence/report-02/S2-07_server_request_log.png)
-![Process creation](../evidence/report-02/S2-08_process_creation.png)
-![Network event](../evidence/report-02/S2-09_network_event.png)
-![Process timeline](../evidence/report-02/S2-10_timeline.png)
-![Detection result](../evidence/report-02/S2-11_detection_results.png)
-![Alert configuration](../evidence/report-02/S2-12_alert_config.png)
-![Alert triggered](../evidence/report-02/S2-13_alert_triggered.png)
+
+| ID | Shows | Screenshot |
+|---|---|---|
+| E1 | Lab services and Python version | [E1](../evidence/sim2/S2-01_lab_check.png) |
+| E2 | Web server started on localhost | [E2](../evidence/sim2/S2-02_server_started.png) |
+| E3 | Benign `Get-Date` command logged | [E3](../evidence/sim2/S2-04_benign_logged.png) |
+| E4 | Detection does not match the benign command | [E4](../evidence/sim2/S2-05_benign_no_match.png) |
+| E5 | Download command executed | [E5](../evidence/sim2/S2-06_download_command.png) |
+| E6 | Server request log (status 200) | [E6](../evidence/sim2/S2-07_server_request_log.png) |
+| E7 | Process creation | [E7](../evidence/sim2/S2-08_process_creation.png) |
+| E8 | Network connection to 127.0.0.1:8080 | [E8](../evidence/sim2/S2-09_network_event.png) |
+| E9 | Full process timeline | [E9](../evidence/sim2/S2-10_timeline.png) |
+| E10 | Detection result | [E10](../evidence/sim2/S2-11_detection_results.png) |
+| E11 | Alert configuration | [E11](../evidence/sim2/S2-12_alert_config.png) |
+| E12 | Alert triggered | [E12](../evidence/sim2/S2-13_alert_triggered.png) |
