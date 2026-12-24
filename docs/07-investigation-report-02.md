@@ -95,4 +95,4 @@ Schedule: cron `*/5 * * * *`, searching from 10 to 5 minutes ago; triggers when 
 ![Process timeline](../evidence/report-02/S2-10_timeline.png)
 ![Detection result](../evidence/report-02/S2-11_detection_results.png)
 ![Alert configuration](../evidence/report-02/S2-12_alert_config.png)
-![Alert triggered](../evidencereport-02/S2-13_alert_triggered.png)
+![Alert triggered](../evidence/report-02/S2-13_alert_triggered.png)
