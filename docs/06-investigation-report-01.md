@@ -53,7 +53,14 @@ explorer.exe (PID 5144)
 - **Surrounding activity:** from 13:01 to 13:05, excluding Splunk, there were 16 process creations: 6 from this test, 7 Windows background, 2 Windows Terminal and 1 Notepad opened by the operator. Nothing ran from Temp or Downloads.
 
 ## 6. Detection
-Alert **SB - Encoded PowerShell Execution** matches Sysmon Event ID 1 where `powershell.exe` or `pwsh.exe` has an encoded-command switch followed by 16 or more Base64 characters.
+Alert **SB - Encoded PowerShell Execution**:
+
+```
+index=silent_breach EventID=1 (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
+(CommandLine="*Invoke-WebRequest*" OR CommandLine="*iwr *" OR CommandLine="*DownloadString*" OR CommandLine="*DownloadFile*" OR CommandLine="*Start-BitsTransfer*")
+| table _time host User ParentImage CommandLine ProcessGuid
+```
+matches Sysmon Event ID 1 where `powershell.exe` or `pwsh.exe` has an encoded-command switch followed by 16 or more Base64 characters.
 
 It runs every 5 minutes over a 15-minute window. It caught both runs, about 2 minutes after they ran.
 
