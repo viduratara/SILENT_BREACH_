@@ -57,8 +57,8 @@ Alert **SB - Encoded PowerShell Execution**:
 
 ```
 index=silent_breach EventID=1 (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
-(CommandLine="*Invoke-WebRequest*" OR CommandLine="*iwr *" OR CommandLine="*DownloadString*" OR CommandLine="*DownloadFile*" OR CommandLine="*Start-BitsTransfer*")
-| table _time host User ParentImage CommandLine ProcessGuid
+| regex CommandLine="(?i)\s-(e|ec|en|enc|encodedcommand)\s+[A-Za-z0-9+/=]{16,}"
+| table _time host User ParentImage Image CommandLine ProcessGuid
 ```
 matches Sysmon Event ID 1 where `powershell.exe` or `pwsh.exe` has an encoded-command switch followed by 16 or more Base64 characters.
 
