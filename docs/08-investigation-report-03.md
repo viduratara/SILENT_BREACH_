@@ -1,11 +1,11 @@
 # SILENT BREACH
 ## SOC Investigation Report 03 — End-to-End Activity Chain (Sender/Receiver Simulation)
 
-**Investigation date:** 30 December 2026
-**Environment:** Windows 11 | Sysmon 10.0.26 | Splunk Enterprise 10.4.0
-**Index:** `silent_breach`
-**Investigation type:** Controlled cybersecurity simulation
-**Analyst:** Lab Investigator
+- **Investigation date:** 30 December 2026
+- **Environment:** Windows 11 | Sysmon 10.0.26 | Splunk Enterprise 10.4.0
+- **Index:** `silent_breach`
+- **Investigation type:** Controlled cybersecurity simulation
+- **Analyst:** Taraka Divya Ketha
 
 ---
 
