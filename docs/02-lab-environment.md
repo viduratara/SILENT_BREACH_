@@ -30,6 +30,7 @@ Storage availability varies depending on the system's other workloads and instal
 | Windows Event Viewer | Built-in Windows utility | Inspect event logs |
 | PowerShell | Windows PowerShell | System administration and test activity |
 | GitHub | Repository hosting | Project documentation |
+| Python | http.server on localhost | Test web server (Simulation 2) |
 
 ## 4. Sysmon Installation
 
