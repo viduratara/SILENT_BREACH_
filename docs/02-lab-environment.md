@@ -36,21 +36,15 @@ Storage availability varies depending on the system's other workloads and instal
 
 Sysmon is installed as a standalone Windows Sysinternals utility.
 
-Installation location:
+Installation location:  `C:\Windows\System32\Sysmon.exe`
 
-`C:\Windows\System32\Sysmon.exe`
-
-Windows service:
-
-`Sysmon`
+Windows service:  `Sysmon`
 
 Service status was verified as Running.
 
 ### Sysmon Event Channel
 
-The monitored event channel is:
-
-`Microsoft-Windows-Sysmon/Operational`
+The monitored event channel is:  `Microsoft-Windows-Sysmon/Operational`
 
 The channel was verified as enabled and generating Sysmon events.
 
