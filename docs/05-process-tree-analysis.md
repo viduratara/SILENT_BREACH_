@@ -50,3 +50,21 @@ explorer.exe (PID 5144)
 - Ancestry above `explorer.exe` was not examined.
 - Termination of `whoami.exe` is not shown because the search did not cover it.
 - A process tree shows relationships, not intent or command output.
+
+## 7. Simulation 3 Process Tree (2026-12-30, UTC+05:30)
+
+```text
+WindowsTerminal.exe
+├─ powershell.exe (sender, PID 10508, 15:12:50)
+│  ├─ whoami.exe (PID 1416, 15:21:14)
+│  ├─ HOSTNAME.EXE (PID 23640, 15:21:14)
+│  ├─ ipconfig.exe (PID 9268, 15:21:14)
+│  └─ net.exe user (PID 27024, 15:21:14)
+└─ powershell.exe (receiver, PID 7448, 15:15:42)
+```
+
+- Sender ProcessGuid: `{601125dd-d21a-6b34-f301-020000006600}`
+- Receiver ProcessGuid: `{601125dd-d2c6-6b34-8003-020000006600}`
+- The two PowerShell processes are linked by localhost traffic and the transferred file, not by a parent-child relationship.
+
+Full evidence is in [Investigation Report 03](08-investigation-report-03.md).
