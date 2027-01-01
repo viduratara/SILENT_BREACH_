@@ -2,7 +2,7 @@
 
 **Windows endpoint monitoring, investigation and detection lab (Sysmon + Splunk Enterprise)**
 
-*Status as of 2026-12-16: work in progress. Simulation 1 is finished and documented; more simulations, a dashboard and further reports are planned.*
+*Status as of 2027-01-01: three simulations, three investigation reports and a dashboard are complete. Documentation is being finalised.*
 
 ---
 
@@ -20,13 +20,13 @@ My goal is not just to install tools. It is to show how I **think** when an aler
 
 | | |
 |---|---|
-| **What I built** | A working pipeline: Windows → Sysmon → Splunk → search → alert → investigation report |
+| **What I built** | Windows → Sysmon → Splunk → detections → alerts, dashboard and reports |
 | **Machine** | One Windows 11 laptop (8 GB RAM), no extra virtual machines |
-| **Tools** | Sysmon, Splunk Enterprise 10.4.0, SPL (Splunk's search language), PowerShell, GitHub |
-| **Detection built** | "SB - Encoded PowerShell Execution" |
-| **Test done** | Simulation 1: a harmless encoded PowerShell command (`whoami`), run twice |
-| **Result** | The alert fired about 2 minutes later. My investigation concluded: **benign, controlled lab simulation** |
-| **Full write-up** | [Investigation Report 01](06-investigation-report-01.md) |
+| **Tools** | Sysmon, Splunk Enterprise 10.4.0, SPL, PowerShell, Python, GitHub |
+| **Detections** | Encoded PowerShell, PowerShell file download, multi-stage PowerShell activity |
+| **Simulations** | Three, all harmless and on localhost |
+| **Reports** | [01](06-investigation-report-01.md), [02](07-investigation-report-02.md), [03](08-investigation-report-03.md) |
+| **Dashboard** | [SOC Investigation Dashboard](09-soc-dashboard.md) |
 
 ---
 
@@ -97,44 +97,25 @@ I chose these on purpose. Logging every network connection and every file on an 
 
 ---
 
-## 7. The detection I built
+## 7. Detections
 
-**SB - Encoded PowerShell Execution**
+| Detection | Looks for | Search |
+|---|---|---|
+| SB - Encoded PowerShell Execution | Encoded-command switch with Base64 text | [encoded-powershell.spl](../detections-rules/encoded-powershell.spl) |
+| SB - PowerShell File Download | Download commands in a PowerShell command line | [PowerShell-File-Download.spl](../detections-rules/PowerShell-File-Download.spl) |
+| SB - Multi-Stage PowerShell Activity | Two or more suspicious behaviours within 10 minutes | [multi-stage-powershell.spl](../detections-rules/multi-stage-powershell.spl) |
 
-- **Idea:** attackers often hide PowerShell commands as Base64 text (`-EncodedCommand`). Administrators sometimes do this too, so it is a reason to look, not proof of an attack.
-- **How it works:** it looks at process-creation events for `powershell.exe` or `pwsh.exe` where the command line has an encoded-command switch followed by 16 or more Base64 characters.
-- **Alert settings:** runs every 5 minutes over the last 15 minutes, severity Medium.
-- **Search used:**
-
-```spl
-index=silent_breach EventID=1 (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
-| regex CommandLine="(?i)\s-(e|ec|en|enc|encodedcommand)\s+[A-Za-z0-9+/=]{16,}"
-| table _time host User ParentImage Image CommandLine ProcessGuid
-```
-
-**Known limits (I am not hiding these):**
-
-- It can miss encoded content passed another way, such as through `-Command` with a Base64 decode inside.
-- It matches the file path, so a renamed copy of `powershell.exe` could slip past. Checking Sysmon's `OriginalFileName` field is a planned improvement.
-- It will not catch very short encoded strings.
+A detection is a reason to look, not proof of an attack. Each report lists its limits.
 
 ---
 
-## 8. Simulation 1 and what I found
+## 8. Simulations
 
-I ran this harmless test twice, 8 seconds apart: an encoded command that decodes to `whoami`.
-
-| Question | Answer from the evidence |
-|---|---|
-| Did the alert fire? | Yes, at 13:05:02, about 2 minutes after the runs |
-| What was the command? | It decodes to `whoami`, which only prints the current user name |
-| Who started it? | An interactive PowerShell window, which was opened from `explorer.exe` about a minute earlier |
-| What else did it start? | Only `whoami.exe` |
-| Any network activity? | No Event 3 for either run, and I proved Event 3 logging works for PowerShell |
-| Anything else odd on the machine at that time? | I reviewed all 16 process starts in a 4-minute window. Nothing unexpected |
-| **Verdict** | **Benign: controlled lab simulation** |
-
-The report lists every piece of evidence (E0 to E10) with screenshots: [Investigation Report 01](06-investigation-report-01.md).
+| # | Activity | Alert | Verdict |
+|---|---|---|---|
+| 1 | Encoded `whoami`, run twice | Fired | Benign controlled simulation |
+| 2 | File download from a localhost web server | Fired | True positive for the rule, benign activity |
+| 3 | Download, discovery, archive and local transfer between two processes | Rule written after the run | Authorised simulation |
 
 ---
 
@@ -167,29 +148,23 @@ The report lists every piece of evidence (E0 to E10) with screenshots: [Investig
 
 ## 11. Roadmap
 
-- [x] Lab setup and Sysmon installation
-- [x] Splunk ingestion into a single index (`silent_breach`)
-- [x] Splunk locked to localhost
-- [x] Custom Sysmon configuration (process, network and file events)
-- [x] Generic field extraction for all Sysmon events
-- [x] Detection 1 built, saved as an alert, and seen firing
-- [x] Simulation 1 and Investigation Report 01
-- [x] Baseline report rebuilt from real data (in progress, see [Baseline Report](04-baseline-report.md))
-- [ ] Simulation 2: a burst of reconnaissance commands (`whoami`, `ipconfig`, `systeminfo`, `net user`)
-- [ ] Simulation 3: a harmless script launched from a user-writable folder
-- [ ] Detection tuning to reduce noise
-- [ ] SOC-style Splunk dashboard (only panels that help an investigation)
-- [ ] Two more investigation reports
-- [ ] Final README, architecture diagram and interview notes
+- [x] Lab setup, Sysmon configuration and Splunk ingestion
+- [x] Three detections
+- [x] Three simulations and investigation reports
+- [x] SOC dashboard
+- [ ] Detection tuning
+- [ ] Longer baseline capture
+- [ ] PowerShell Script Block Logging
+- [ ] Safe persistence test
 
 ---
 
 ## 12. What I am *not* claiming
 
-- This is a **one-computer home lab**, not a company network.
-- It tests **harmless simulations**, not real attacks, so it says nothing about how my detections handle real malware.
-- My detection has gaps, and they are written down.
-- I do not collect registry changes, most network activity, or PowerShell script logging yet, so I do not claim to see those.
+- This is a one-computer home lab, not a company network.
+- It tests harmless simulations, not real attacks.
+- The multi-stage rule did not detect simulation 3 in real time.
+- I do not collect registry changes, most network activity or PowerShell script logging.
 
 ---
 
@@ -197,17 +172,8 @@ The report lists every piece of evidence (E0 to E10) with screenshots: [Investig
 
 ```
 SILENT_BREACH_/
-├── detections-rules/
-│   └── encoded-powershell.spl    Detection 1 search
-├── docs/
-│   ├── 01-project-overview.md    (this file)
-│   ├── 02-lab-environment.md
-│   ├── 03-telemetry-collection.md
-│   ├── 04-baseline-report.md
-│   ├── 05-process-tree-analysis.md
-│   └── 06-investigation-report-01.md
-└── evidence/
-    └── report-01/                Cropped screenshots (E0 to E10)
+├── README.md
+├── detections-rules/    Three SPL detections
+├── docs/                01 to 09
+└── evidence/            report-01, report-02, report-03, dashboard
 ```
-
-*Technical details change as the lab grows, so check each document's own status notes for the latest.*
