@@ -99,7 +99,7 @@ I chose these on purpose. Logging every network connection and every file on an 
 
 ## 7. Detections
 
-| Detection | Looks for | Search |
+| Detection | Looks for | Detection Search |
 |---|---|---|
 | SB - Encoded PowerShell Execution | Encoded-command switch with Base64 text | [SB-Encoded-PowerShell-Execution.spl](../detections-rules/SB-Encoded-PowerShell-Execution.spl) |
 | SB - PowerShell File Download | Download commands in a PowerShell command line | [SB-PowerShell-File-Download.spl](../detections-rules/SB-PowerShell-File-Download.spl) |
