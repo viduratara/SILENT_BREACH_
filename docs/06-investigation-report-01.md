@@ -60,7 +60,7 @@ index=silent_breach EventID=1 (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
 | regex CommandLine="(?i)\s-(e|ec|en|enc|encodedcommand)\s+[A-Za-z0-9+/=]{16,}"
 | table _time host User ParentImage Image CommandLine ProcessGuid
 ```
-matches Sysmon Event ID 1 where `powershell.exe` or `pwsh.exe` has an encoded-command switch followed by 16 or more Base64 characters.
+This rule matches Sysmon Event ID 1 where `powershell.exe` or `pwsh.exe` has an encoded-command switch followed by 16 or more Base64 characters.
 
 It runs every 5 minutes over a 15-minute window. It caught both runs, about 2 minutes after they ran.
 
@@ -105,4 +105,5 @@ It would be treated differently if the command downloaded or ran content, the pa
 | E6 | Command decode | [E6](../evidence/report-01/E6_decode.png) |
 | E7 | Policy-test file counts | [E7](../evidence/report-01/E7_policytest-noise.png) |
 | E8 | Console parent | [E8](../evidence/report-01/E8_console-parent.png) |
+| E9 | Sysmon configuration | [E9](../evidence/report-01/E9_sysmon-config.png) |
 | E10 | Surrounding activity | [E10](../evidence/report-01/E10_surrounding-window.png) |
