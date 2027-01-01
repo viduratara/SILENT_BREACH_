@@ -135,7 +135,7 @@ Event IDs 1, 3 and 11 reconstructed the chain across two processes: download, di
 - Convert the detections from Reports 01–03 to Sigma and add false-positive tuning notes.
 - Have alerts active before each test run.
 
-## Appendix: Exhibits
+## 16. Evidences
 | Fig. | File |
 |---|---|
 | 1 | [sb3_01_receiver_server_start.png](../evidence/report-03/sb3_01_receiver_server_start.png) |
