@@ -101,9 +101,9 @@ I chose these on purpose. Logging every network connection and every file on an 
 
 | Detection | Looks for | Search |
 |---|---|---|
-| SB - Encoded PowerShell Execution | Encoded-command switch with Base64 text | [encoded-powershell.spl](../detections-rules/encoded-powershell.spl) |
-| SB - PowerShell File Download | Download commands in a PowerShell command line | [PowerShell-File-Download.spl](../detections-rules/PowerShell-File-Download.spl) |
-| SB - Multi-Stage PowerShell Activity | Two or more suspicious behaviours within 10 minutes | [multi-stage-powershell.spl](../detections-rules/multi-stage-powershell.spl) |
+| SB - Encoded PowerShell Execution | Encoded-command switch with Base64 text | [SB-Encoded-PowerShell-Execution.spl](../detections-rules/SB-Encoded-PowerShell-Execution.spl) |
+| SB - PowerShell File Download | Download commands in a PowerShell command line | [SB-PowerShell-File-Download.spl](../detections-rules/SB-PowerShell-File-Download.spl) |
+| SB - Multi-Stage PowerShell Activity | Two or more suspicious behaviours within 10 minutes | [SB-Multi-Stage-PowerShell-Activity.spl](../detections-rules/SB-Multi-Stage-PowerShell-Activity.spl) |
 
 A detection is a reason to look, not proof of an attack. Each report lists its limits.
 
