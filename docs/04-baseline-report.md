@@ -27,7 +27,7 @@ The window overlaps Simulation 1, so test activity is separated below. Source: e
 
 - Splunk's own processes are the most frequent Event ID 1 entries in this lab, so they are filtered during review and kept in the index.
 - `__PSScriptPolicyTest_*` files appear 64 times across all collected data, from `powershell.exe` and `sdiagnhost.exe`. This is a tuning candidate.
-- The same binary is logged as both `C:\\WINDOWS\\...` and `C:\\Windows\\...`, so group on `lower(Image)`.
+- The same binary is logged as both `C:\WINDOWS\...` and `C:\Windows\...`, so group on `lower(Image)`.
 
 ## 4. Unexplained Activity
 
