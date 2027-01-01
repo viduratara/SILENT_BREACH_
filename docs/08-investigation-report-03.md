@@ -3,6 +3,7 @@
 
 - **Investigation date:** 30 December 2026
 - **Environment:** Windows 11 | Sysmon 10.0.26 | Splunk Enterprise 10.4.0
+- **Host / user:** SOC-LAB-W11 / LabUser
 - **Index:** `silent_breach`
 - **Type:** Controlled simulation on my own machine
 - **Analyst:** Taraka Divya Ketha
@@ -78,7 +79,46 @@ Matching hashes show the copies are identical, not that the files are harmless.
 ## 9. Network Analysis
 Two connections from the sender (PID 10508), `127.0.0.1` to `127.0.0.1:8081`, Initiated = true (Fig. 9, 11). The receiver console reported "Stage 2 served." and "ZIP received and saved." (Fig. 3).
 
-## 10. Limitations
+## 10. Detection
+`SB - Multi-Stage PowerShell Activity` flags two or more behaviours within the same 10 minutes.
+
+```spl
+index=silent_breach (EventID=1 OR EventID=3 OR EventID=11) (Image="*\\powershell.exe" OR Image="*\\cmd.exe" OR ParentImage="*\\powershell.exe")
+| eval behavior=case(
+    EventID=1 AND match(CommandLine,"(?i)\s-(e|ec|enc|encodedcommand)\s"), "encoded_command",
+    EventID=1 AND match(CommandLine,"(?i)(invoke-webrequest|\biwr\b|downloadstring|downloadfile)"), "download",
+    EventID=1 AND match(Image,"(?i)(schtasks|reg|whoami|hostname|ipconfig|net)\.exe$"), "discovery_or_persistence",
+    EventID=3, "network_connection",
+    EventID=11 AND NOT match(TargetFilename,"__PSScriptPolicyTest_"), "file_created")
+| where isnotnull(behavior)
+| bin _time span=10m
+| stats dc(behavior) as behavior_count values(behavior) as behaviors values(CommandLine) as commands values(TargetFilename) as files by _time host
+| where behavior_count>=2
+```
+
+It can miss a chain that crosses a 10-minute boundary, and normal admin scripts could match.
+
+## 11. MITRE ATT&CK
+| Technique | Name | In this simulation |
+|---|---|---|
+| T1059.001 | PowerShell | Script execution |
+| T1105 | Ingress Tool Transfer | `stage2.ps1` download |
+| T1033 | System Owner/User Discovery | `whoami` |
+| T1082 | System Information Discovery | `hostname` |
+| T1016 | System Network Configuration Discovery | `ipconfig` |
+| T1087.001 | Local Account Discovery | `net user` |
+| T1074.001 | Local Data Staging | Files in `%TEMP%\SB3` |
+| T1560 | Archive Collected Data | `sb3_data.zip` |
+| T1041 | Exfiltration Over C2 Channel | Simulated on localhost |
+
+## 12. Response if this were unplanned
+1. Isolate the host.
+2. Preserve `stage2.ps1`, the archive and the logs, and hash them.
+3. Identify and block the destination.
+4. Check what data was archived and whether it left the host.
+5. Check for persistence, other affected hosts and account misuse.
+
+## 13. Limitations
 1. **Event ID 3 is not HTTP telemetry.** It shows a connection, not the HTTP method, request body or success. The transfer is confirmed by the console output and hashes instead.
 2. **Event ID 11 does not record file contents.**
 3. **Discovery output was not collected.** Event ID 1 shows the commands ran; the script discarded their output (`Out-Null`).
@@ -86,10 +126,10 @@ Two connections from the sender (PID 10508), `127.0.0.1` to `127.0.0.1:8081`, In
 5. **No persistence was exercised.**
 6. **Telemetry depends on the Sysmon configuration.** A missing event does not prove an action did not happen.
 
-## 11. Conclusion
+## 14. Conclusion
 Event IDs 1, 3 and 11 reconstructed the chain across two processes: download, discovery, file staging, archiving, local transfer and receipt. No compromise or external transfer occurred.
 
-## 12. Future Work
+## 15. Future Work
 - Test persistence safely with a Registry Run key (T1547.001), capture Event ID 13 (needs adding to the Sysmon config), then delete the key.
 - Enable PowerShell Script Block Logging (Event ID 4104) to see script content.
 - Convert the detections from Reports 01–03 to Sigma and add false-positive tuning notes.
@@ -98,19 +138,19 @@ Event IDs 1, 3 and 11 reconstructed the chain across two processes: download, di
 ## Appendix: Exhibits
 | Fig. | File |
 |---|---|
-| 1 | `sb3_01_receiver_server_start.png` |
-| 2 | `sb3_02_stage1_download_and_hash.png` |
-| 3 | `sb3_03_receiver_console_served_and_received.png` |
-| 4 | `sb3_04_stage2_hash_verification.png` |
-| 5 | `sb3_05_archive_hash_comparison_sender_receiver.png` |
-| 6 | `sb3_06_splunk_discovery_commands_table.png` |
-| 7 | `sb3_07_splunk_discovery_parentguid_commandline.png` |
-| 8 | `sb3_08_splunk_file_creation_eventid11.png` |
-| 9 | `sb3_09_splunk_network_connections_eventid3.png` |
-| 10 | `sb3_10_splunk_receiver_received_zip_creation.png` |
-| 11 | `sb3_11_splunk_network_connections_aggregated_stats.png` |
-| 12 | `sb3_12_splunk_receiver_process_creation.png` |
-| 13 | `sb3_13_splunk_receiver_process_commandline.png` |
-| 14 | `sb3_14_splunk_combined_timeline_page1.png` |
-| 15 | `sb3_15_splunk_combined_timeline_page2.png` |
-| 16 | `sb3_16_splunk_eventid_count_summary.png` |
+| 1 | [sb3_01_receiver_server_start.png](../evidence/report-03/sb3_01_receiver_server_start.png) |
+| 2 | [sb3_02_stage1_download_and_hash.png](../evidence/report-03/sb3_02_stage1_download_and_hash.png) |
+| 3 | [sb3_03_receiver_console_served_and_received.png](../evidence/report-03/sb3_03_receiver_console_served_and_received.png) |
+| 4 | [sb3_04_stage2_hash_verification.png](../evidence/report-03/sb3_04_stage2_hash_verification.png) |
+| 5 | [sb3_05_archive_hash_comparison_sender_receiver.png](../evidence/report-03/sb3_05_archive_hash_comparison_sender_receiver.png) |
+| 6 | [sb3_06_splunk_discovery_commands_table.png](../evidence/report-03/sb3_06_splunk_discovery_commands_table.png) |
+| 7 | [sb3_07_splunk_discovery_parentguid_commandline.png](../evidence/report-03/sb3_07_splunk_discovery_parentguid_commandline.png) |
+| 8 | [sb3_08_splunk_file_creation_eventid11.png](../evidence/report-03/sb3_08_splunk_file_creation_eventid11.png) |
+| 9 | [sb3_09_splunk_network_connections_eventid3.png](../evidence/report-03/sb3_09_splunk_network_connections_eventid3.png) |
+| 10 | [sb3_10_splunk_receiver_received_zip_creation.png](../evidence/report-03/sb3_10_splunk_receiver_received_zip_creation.png) |
+| 11 | [sb3_11_splunk_network_connections_aggregated_stats.png](../evidence/report-03/sb3_11_splunk_network_connections_aggregated_stats.png) |
+| 12 | [sb3_12_splunk_receiver_process_creation.png](../evidence/report-03/sb3_12_splunk_receiver_process_creation.png) |
+| 13 | [sb3_13_splunk_receiver_process_commandline.png](../evidence/report-03/sb3_13_splunk_receiver_process_commandline.png) |
+| 14 | [sb3_14_splunk_combined_timeline_page1.png](../evidence/report-03/sb3_14_splunk_combined_timeline_page1.png) |
+| 15 | [sb3_15_splunk_combined_timeline_page2.png](../evidence/report-03/sb3_15_splunk_combined_timeline_page2.png) |
+| 16 | [sb3_16_splunk_eventid_count_summary.png](../evidence/report-03/sb3_16_splunk_eventid_count_summary.png) |
