@@ -60,25 +60,15 @@ This channel contains endpoint activity records that can be inspected through Wi
 
 Splunk Enterprise is installed locally on the Windows host.
 
-Installation directory:
+Installation directory:  `D:\Splunk`
 
-`D:\Splunk`
+Splunk version:  `10.4.0`
 
-Splunk version:
+Splunk service:  `Splunkd`
 
-`10.4.0`
+Service account:   `NT SERVICE\Splunkd`
 
-Splunk service:
-
-`Splunkd`
-
-Service account:
-
-`NT SERVICE\Splunkd`
-
-The Splunk Web interface is accessed locally through:
-
-`http://127.0.0.1:8000`
+The Splunk Web interface is accessed locally through:  `http://127.0.0.1:8000`
 
 ### Network Exposure
 
