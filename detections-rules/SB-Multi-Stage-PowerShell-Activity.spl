@@ -1,0 +1,11 @@
+index=silent_breach (EventID=1 OR EventID=3 OR EventID=11) (Image="*\\powershell.exe" OR Image="*\\cmd.exe" OR ParentImage="*\\powershell.exe")
+| eval behavior=case(
+    EventID=1 AND match(CommandLine,"(?i)\s-(e|ec|enc|encodedcommand)\s"), "encoded_command",
+    EventID=1 AND match(CommandLine,"(?i)(invoke-webrequest|\biwr\b|downloadstring|downloadfile)"), "download",
+    EventID=1 AND match(Image,"(?i)(schtasks|reg|whoami|hostname|ipconfig|net)\.exe$"), "discovery_or_persistence",
+    EventID=3, "network_connection",
+    EventID=11 AND NOT match(TargetFilename,"__PSScriptPolicyTest_"), "file_created")
+| where isnotnull(behavior)
+| bin _time span=10m
+| stats dc(behavior) as behavior_count values(behavior) as behaviors values(CommandLine) as commands values(TargetFilename) as files by _time host
+| where behavior_count>=2
