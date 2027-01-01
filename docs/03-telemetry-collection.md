@@ -135,4 +135,4 @@ A field extraction built by hand from one sample event did not work reliably acr
 
 ## 10. Current Outcome
 
-Sysmon telemetry is searchable in `silent_breach`. It has been used to build one detection and to complete [Investigation Report 01](06-investigation-report-01.md).
+Sysmon telemetry is searchable in silent_breach. It supports three detections, three investigation reports and a dashboard.
