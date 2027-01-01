@@ -85,11 +85,7 @@ The configuration was checked through Splunk configuration troubleshooting and e
 
 ## 5. Splunk Indexing
 
-A dedicated Splunk index named:
-
-`silent_breach`
-
-is used for project investigation searches.
+A dedicated Splunk index named: `silent_breach` is used for project investigation searches.
 
 Example search:
 
