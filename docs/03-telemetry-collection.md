@@ -18,7 +18,7 @@ Sysmon Service
 ↓  
 Microsoft-Windows-Sysmon/Operational  
 ↓  
-Local Splunk Enterprise WinEventLog Input 
+Local Splunk Enterprise WinEventLog Input   
 ↓  
 Splunk Index  
 ↓  
