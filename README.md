@@ -2,7 +2,7 @@
 
 A home lab where I generated safe, controlled activity on my Windows 11 machine, collected it with Sysmon, and detected and investigated it in Splunk.
 
-> All activity was simulated, used synthetic data and stayed on localhost. No real malware or compromise was involved.
+> All simulations used synthetic data and stayed on localhost. No real malware or compromise was involved.
 
 ## Architecture
 Windows 11 → Sysmon → Splunk Enterprise (`silent_breach` index) → SPL detections → alerts, dashboard and reports
@@ -18,11 +18,11 @@ Event ID 3 is collected only for shells and script hosts, and Event ID 11 only f
 ## Simulations
 | # | Scenario | Detection | Note |
 |---|---|---|---|
-| 1 | Encoded PowerShell running `whoami` | `SB - Encoded PowerShell Execution` | Alert Fired |
-| 2 | PowerShell file download from localhost | `SB - PowerShell File Download` | Alert Fired|
+| 1 | Encoded PowerShell running `whoami` | `SB - Encoded PowerShell Execution` | Alert fired |
+| 2 | PowerShell file download from localhost | `SB - PowerShell File Download` | Alert fired |
 | 3 | Download, discovery, archive and local transfer between two processes | `SB - Multi-Stage PowerShell Activity` | Rule written after the run; found by historical search |
 
-Each simulation has its own investigation report (01–03).
+Investigation reports: [01](docs/06-investigation-report-01.md), [02](docs/07-investigation-report-02.md), [03](docs/08-investigation-report-03.md)
 
 ## Dashboard
 
@@ -30,6 +30,15 @@ Each simulation has its own investigation report (01–03).
 
 ![Dashboard](evidence/dashboard/soc-dashboard.png)
 [Dashboard notes](docs/09-soc-dashboard.md)
+
+## Documentation
+- [Project overview](docs/01-project-overview.md)
+- [Lab environment](docs/02-lab-environment.md)
+- [Telemetry collection](docs/03-telemetry-collection.md)
+- [Baseline report](docs/04-baseline-report.md)
+- [Process tree analysis](docs/05-process-tree-analysis.md)
+- [SOC dashboard](docs/09-soc-dashboard.md)
+- [Detection rules](detections-rules/)
 
 ## What I did
 - Configured Sysmon and Splunk ingestion, and fixed field extraction problems.
