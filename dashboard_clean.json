@@ -1,0 +1,811 @@
+{
+  "title": "SILENT BREACH - SOC Investigation Dashboard",
+  "description": "Windows endpoint monitoring and investigation dashboard using Sysmon telemetry and Splunk.",
+  "inputs": {
+    "input_global_trp": {
+      "options": {
+        "defaultValue": "-24h@h,now",
+        "token": "global_time"
+      },
+      "title": "Global Time Range",
+      "type": "input.timerange"
+    }
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {
+            "earliest": "$global_time.earliest$",
+            "latest": "$global_time.latest$"
+          }
+        }
+      },
+      "ds.spl2": {
+        "options": {
+          "queryParameters": {
+            "earliest": "$global_time.earliest$",
+            "latest": "$global_time.latest$"
+          }
+        }
+      }
+    },
+    "visualizations": {
+      "global": {
+        "showProgressBar": true
+      }
+    }
+  },
+  "visualizations": {
+    "viz_6p1263by": {
+      "context": {
+        "convertedColorRange": [
+          {
+            "from": 100,
+            "value": "#dc4e41"
+          },
+          {
+            "from": 70,
+            "to": 100,
+            "value": "#f1813f"
+          },
+          {
+            "from": 30,
+            "to": 70,
+            "value": "#f8be34"
+          },
+          {
+            "from": 0,
+            "to": 30,
+            "value": "#0877a6"
+          },
+          {
+            "to": 0,
+            "value": "#53a051"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_o9rb7WfC"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "earliest": "auto",
+            "latest": "auto",
+            "newTab": true,
+            "query": "index=silent_breach EventID=11\n| stats count AS \"File Creations\"",
+            "type": "custom"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#f8be44",
+        "majorColor": "#ffffff",
+        "numberPrecision": 0,
+        "shouldUseThousandSeparators": true,
+        "sparklineDisplay": "below",
+        "trendDisplay": "absolute",
+        "unitPosition": "after"
+      },
+      "title": "File Creations",
+      "type": "splunk.singlevalue"
+    },
+    "viz_LXVpIC1j": {
+      "containerOptions": {},
+      "dataSources": {
+        "primary": "ds_ADZKwllX"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "newTab": true,
+            "type": "auto"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#aed0bf",
+        "dataValuesDisplay": "off",
+        "legendDisplay": "right",
+        "legendTruncation": "ellipsisMiddle",
+        "seriesColors": [
+          "#008C80",
+          "#00490A",
+          "#99b100",
+          "#465D00",
+          "#7B56DB",
+          "#009CEB",
+          "#00CDAF",
+          "#DD9900",
+          "#FF677B",
+          "#CB2196",
+          "#813193",
+          "#0051B5",
+          "#FFA476",
+          "#FF6ACE",
+          "#AE8CFF",
+          "#00689D",
+          "#9D6300",
+          "#F6540B",
+          "#FF969E",
+          "#E47BFE"
+        ],
+        "showIndependentYRanges": false,
+        "showOverlayY2Axis": false,
+        "showRoundedY2AxisLabels": false,
+        "showSplitSeries": false,
+        "showY2MajorGridLines": true,
+        "stackMode": "auto",
+        "xAxisLabelRotation": 0,
+        "xAxisTitleVisibility": "show",
+        "y2AxisAbbreviation": "auto",
+        "y2AxisScale": "linear",
+        "y2AxisTitleVisibility": "show",
+        "yAxisAbbreviation": "auto",
+        "yAxisLineVisibility": "show",
+        "yAxisScale": "linear",
+        "yAxisTitleVisibility": "show"
+      },
+      "title": "File Creation Activity Over Time",
+      "type": "splunk.column"
+    },
+    "viz_LcYrnZSN": {
+      "containerOptions": {
+        "title": {
+          "color": "#000000"
+        }
+      },
+      "dataSources": {
+        "primary": "ds_ZeDZzNW4"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "newTab": true,
+            "type": "auto"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#c0c0c0",
+        "count": 20,
+        "dataOverlayMode": "none",
+        "drilldown": "none",
+        "showInternalFields": false,
+        "showRowNumbers": false,
+        "tableFormat": {
+          "headerBackgroundColor": "> backgroundColor | setColorChannel(tableHeaderBackgroundColorConfig)",
+          "headerColor": "> headerBackgroundColor | maxContrast(tableRowColorMaxContrast)",
+          "rowBackgroundColors": "> table | seriesByIndex(0) | pick(tableAltRowBackgroundColorsByBackgroundColor)",
+          "rowColors": "> rowBackgroundColors | maxContrast(tableRowColorMaxContrast)"
+        }
+      },
+      "title": "Alerts Fired",
+      "type": "splunk.table"
+    },
+    "viz_NDYaaSWm": {
+      "dataSources": {
+        "primary": "ds_MKVNhs7L"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "newTab": true,
+            "type": "auto"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#294e65",
+        "count": 10,
+        "dataOverlayMode": "none",
+        "drilldown": "none",
+        "showInternalFields": false,
+        "showRowNumbers": false,
+        "tableFormat": {
+          "headerBackgroundColor": "> backgroundColor | setColorChannel(tableHeaderBackgroundColorConfig)",
+          "headerColor": "> headerBackgroundColor | maxContrast(tableRowColorMaxContrast)",
+          "rowBackgroundColors": "> table | seriesByIndex(0) | pick(tableAltRowBackgroundColorsByBackgroundColor)",
+          "rowColors": "> rowBackgroundColors | maxContrast(tableRowColorMaxContrast)"
+        }
+      },
+      "title": "File Creation Details",
+      "type": "splunk.table"
+    },
+    "viz_NqvVCJ4W": {
+      "dataSources": {
+        "primary": "ds_0w5BGfPd"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "newTab": true,
+            "type": "auto"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#294e85",
+        "count": 20,
+        "dataOverlayMode": "none",
+        "drilldown": "none",
+        "showInternalFields": false,
+        "showRowNumbers": false,
+        "tableFormat": {
+          "headerBackgroundColor": "> backgroundColor | setColorChannel(tableHeaderBackgroundColorConfig)",
+          "headerColor": "> headerBackgroundColor | maxContrast(tableRowColorMaxContrast)",
+          "rowBackgroundColors": "> table | seriesByIndex(0) | pick(tableAltRowBackgroundColorsByBackgroundColor)",
+          "rowColors": "> rowBackgroundColors | maxContrast(tableRowColorMaxContrast)"
+        }
+      },
+      "title": "Process Execution Details",
+      "type": "splunk.table"
+    },
+    "viz_WNylXaFY": {
+      "containerOptions": {
+        "title": {
+          "color": "#000000"
+        }
+      },
+      "dataSources": {
+        "primary": "ds_opmpU8gs"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "newTab": true,
+            "type": "auto"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#c0c0c0",
+        "count": 20,
+        "dataOverlayMode": "none",
+        "drilldown": "none",
+        "showInternalFields": false,
+        "showRowNumbers": false,
+        "tableFormat": {
+          "headerBackgroundColor": "> backgroundColor | setColorChannel(tableHeaderBackgroundColorConfig)",
+          "headerColor": "> headerBackgroundColor | maxContrast(tableRowColorMaxContrast)",
+          "rowBackgroundColors": "> table | seriesByIndex(0) | pick(tableAltRowBackgroundColorsByBackgroundColor)",
+          "rowColors": "> rowBackgroundColors | maxContrast(tableRowColorMaxContrast)"
+        }
+      },
+      "title": "SILENT BREACH - Investigation Timeline",
+      "type": "splunk.table"
+    },
+    "viz_aTgsBBPp": {
+      "dataSources": {
+        "primary": "ds_cO94UTRk"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "earliest": "auto",
+            "latest": "auto",
+            "newTab": true,
+            "query": "index=silent_breach EventID=1\n| stats count AS \"Process Creations\"",
+            "type": "custom"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#f1813f"
+      },
+      "title": "Process Creations",
+      "type": "splunk.singlevalue"
+    },
+    "viz_faJajF2s": {
+      "dataSources": {
+        "primary": "ds_N6cYgwbE"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "newTab": true,
+            "type": "auto"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#294e75",
+        "count": 20,
+        "dataOverlayMode": "none",
+        "drilldown": "none",
+        "showInternalFields": false,
+        "showRowNumbers": false,
+        "tableFormat": {
+          "headerBackgroundColor": "> backgroundColor | setColorChannel(tableHeaderBackgroundColorConfig)",
+          "headerColor": "> headerBackgroundColor | maxContrast(tableRowColorMaxContrast)",
+          "rowBackgroundColors": "> table | seriesByIndex(0) | pick(tableAltRowBackgroundColorsByBackgroundColor)",
+          "rowColors": "> rowBackgroundColors | maxContrast(tableRowColorMaxContrast)"
+        }
+      },
+      "title": "Network Connection Details",
+      "type": "splunk.table"
+    },
+    "viz_n4Wd5Rhi": {
+      "context": {
+        "convertedColorRange": [
+          {
+            "from": 100,
+            "value": "#dc4e41"
+          },
+          {
+            "from": 70,
+            "to": 100,
+            "value": "#f1813f"
+          },
+          {
+            "from": 30,
+            "to": 70,
+            "value": "#f8be34"
+          },
+          {
+            "from": 0,
+            "to": 30,
+            "value": "#0877a6"
+          },
+          {
+            "to": 0,
+            "value": "#53a051"
+          }
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_x3KW6wvZ"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "earliest": "auto",
+            "latest": "auto",
+            "newTab": true,
+            "query": "index=silent_breach EventID=3\n| stats count AS \"Network Connections\"",
+            "type": "custom"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#ec9960",
+        "majorColor": "#ffffff",
+        "numberPrecision": 0,
+        "shouldUseThousandSeparators": true,
+        "sparklineDisplay": "below",
+        "trendDisplay": "absolute",
+        "unitPosition": "after"
+      },
+      "title": "Network Connections",
+      "type": "splunk.singlevalue"
+    },
+    "viz_quRsOL3a": {
+      "dataSources": {
+        "primary": "ds_gdXkJK4O"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "earliest": "auto",
+            "latest": "auto",
+            "newTab": true,
+            "query": "index=silent_breach\n| stats count AS \"Total Events\"",
+            "type": "custom"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#dc4e41",
+        "majorColor": "#ffffff",
+        "trendColor": "#ffffff"
+      },
+      "title": "Total Events",
+      "type": "splunk.singlevalue"
+    },
+    "viz_ssTOcMB5": {
+      "dataSources": {
+        "primary": "ds_sVnjAGiJ"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "newTab": true,
+            "type": "auto"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#5a4575",
+        "collapseThreshold": 0
+      },
+      "title": "Sysmon EventID Distribution",
+      "type": "splunk.pie"
+    },
+    "viz_vnY2DFwe": {
+      "dataSources": {
+        "primary": "ds_n5StjK7N"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "newTab": true,
+            "type": "auto"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#aed0bf",
+        "dataValuesDisplay": "off",
+        "legendDisplay": "right",
+        "legendMode": "standard",
+        "legendTruncation": "ellipsisMiddle",
+        "lineWidth": 2,
+        "nullValueDisplay": "gaps",
+        "seriesColors": [
+          "#008C80",
+          "#009CEB",
+          "#00CDAF",
+          "#DD9900",
+          "#FF677B",
+          "#CB2196",
+          "#813193",
+          "#0051B5",
+          "#008C80",
+          "#99B100",
+          "#FFA476",
+          "#FF6ACE",
+          "#AE8CFF",
+          "#00689D",
+          "#00490A",
+          "#465D00",
+          "#9D6300",
+          "#F6540B",
+          "#FF969E",
+          "#E47BFE"
+        ],
+        "showIndependentYRanges": false,
+        "showOverlayY2Axis": false,
+        "showRoundedY2AxisLabels": false,
+        "showSplitSeries": false,
+        "showY2MajorGridLines": true,
+        "xAxisLabelRotation": 0,
+        "xAxisTitleVisibility": "show",
+        "y2AxisAbbreviation": "auto",
+        "y2AxisScale": "linear",
+        "y2AxisTitleVisibility": "show",
+        "yAxisAbbreviation": "auto",
+        "yAxisScale": "linear",
+        "yAxisTitleVisibility": "show"
+      },
+      "title": "Process Creation Activity Over Time",
+      "type": "splunk.line"
+    },
+    "viz_wvg94mSq": {
+      "dataSources": {
+        "primary": "ds_FR9o4EUx"
+      },
+      "eventHandlers": [
+        {
+          "options": {
+            "newTab": true,
+            "type": "auto"
+          },
+          "type": "drilldown.linkToSearch"
+        }
+      ],
+      "options": {
+        "backgroundColor": "#aed0bf",
+        "dataValuesDisplay": "off",
+        "legendDisplay": "right",
+        "legendMode": "standard",
+        "legendTruncation": "ellipsisMiddle",
+        "lineWidth": 2,
+        "nullValueDisplay": "gaps",
+        "seriesColors": [
+          "#008C80",
+          "#7B56DB",
+          "#009CEB",
+          "#00CDAF",
+          "#DD9900",
+          "#FF677B",
+          "#CB2196",
+          "#813193",
+          "#0051B5",
+          "#99B100",
+          "#FFA476",
+          "#FF6ACE",
+          "#AE8CFF",
+          "#00689D",
+          "#00490A",
+          "#465D00",
+          "#9D6300",
+          "#F6540B",
+          "#FF969E",
+          "#E47BFE"
+        ],
+        "showIndependentYRanges": false,
+        "showOverlayY2Axis": false,
+        "showRoundedY2AxisLabels": false,
+        "showSplitSeries": false,
+        "showY2MajorGridLines": true,
+        "xAxisLabelRotation": 0,
+        "xAxisTitleVisibility": "show",
+        "y2AxisAbbreviation": "auto",
+        "y2AxisScale": "linear",
+        "y2AxisTitleVisibility": "show",
+        "yAxisAbbreviation": "auto",
+        "yAxisLineVisibility": "show",
+        "yAxisScale": "linear",
+        "yAxisTitleVisibility": "show"
+      },
+      "title": "Network Connection Activity Over Time",
+      "type": "splunk.line"
+    }
+  },
+  "dataSources": {
+    "ds_0w5BGfPd": {
+      "name": "Process Execution Details search 2",
+      "options": {
+        "query": "index=silent_breach EventID=1 NOT (Image=\"D:\\\\Splunk\\\\*\" OR ParentImage=\"D:\\\\Splunk\\\\*\")\n| sort 0 _time\n| table _time Image ProcessId ParentImage ParentProcessId\n         ProcessGuid ParentProcessGuid CommandLine"
+      },
+      "type": "ds.search"
+    },
+    "ds_ADZKwllX": {
+      "name": "File Creation Activity Over Time search",
+      "options": {
+        "query": "index=silent_breach EventID=11\n| timechart span=1m count AS \"File Creations\""
+      },
+      "type": "ds.search"
+    },
+    "ds_FR9o4EUx": {
+      "name": "Network Connection Activity Over Time search",
+      "options": {
+        "query": "index=silent_breach EventID=3\n| timechart span=1m count AS \"Network Connections\""
+      },
+      "type": "ds.search"
+    },
+    "ds_MKVNhs7L": {
+      "name": "File Creation Details search 2",
+      "options": {
+        "query": "index=silent_breach EventID=11 NOT (Image=\"D:\\\\Splunk\\\\*\" OR ParentImage=\"D:\\\\Splunk\\\\*\")\n| sort 0 _time\n| table _time Image ProcessId ProcessGuid TargetFilename"
+      },
+      "type": "ds.search"
+    },
+    "ds_N6cYgwbE": {
+      "name": "Network Connection Details search 2",
+      "options": {
+        "query": "index=silent_breach EventID=3 NOT (Image=\"D:\\\\Splunk\\\\*\" OR ParentImage=\"D:\\\\Splunk\\\\*\")\n| sort 0 _time\n| table _time Image ProcessId ProcessGuid\n         SourceIp SourcePort DestinationIp DestinationPort Initiated\n| rename DestinationIp AS DestIP DestinationPort AS DestPort"
+      },
+      "type": "ds.search"
+    },
+    "ds_ZeDZzNW4": {
+      "name": "Alerts Fired search 3",
+      "options": {
+        "query": "index=_audit action=alert_fired ss_name=\"SB - *\" | table _time ss_name",
+        "queryParameters": {
+          "earliest": "0",
+          "sampleRatio": 1
+        }
+      },
+      "type": "ds.search"
+    },
+    "ds_cO94UTRk": {
+      "name": "Process Creations",
+      "options": {
+        "query": "index=silent_breach EventID=1\n| stats count AS \"Process Creations\""
+      },
+      "type": "ds.search"
+    },
+    "ds_gdXkJK4O": {
+      "name": "Total Events",
+      "options": {
+        "query": "index=silent_breach\n| stats count AS \"Total Events\""
+      },
+      "type": "ds.search"
+    },
+    "ds_n5StjK7N": {
+      "name": "Process Creation Activity Over Time search 2",
+      "options": {
+        "query": "index=silent_breach EventID=1\n| timechart span=1m count AS \"Process Creations\""
+      },
+      "type": "ds.search"
+    },
+    "ds_o9rb7WfC": {
+      "name": "File Creations search 4",
+      "options": {
+        "query": "index=silent_breach EventID=11\n| stats count AS \"File Creations\""
+      },
+      "type": "ds.search"
+    },
+    "ds_opmpU8gs": {
+      "name": "SILENT BREACH - Investigation Timeline search 2",
+      "options": {
+        "query": "index=silent_breach NOT (Image=\"D:\\\\Splunk\\\\*\" OR ParentImage=\"D:\\\\Splunk\\\\*\")  (Image=\"*\\\\powershell.exe\" OR ParentImage=\"*\\\\powershell.exe\")\n(EventID=1 OR EventID=3 OR EventID=11)\n| eval Activity=case(\n    EventID=1, \"Process Creation\",\n    EventID=3, \"Network Connection\",\n    EventID=11, \"File Creation\"\n  )\n| sort 0 _time\n| table _time Activity EventID Image ProcessId ProcessGuid\n         ParentProcessGuid DestinationIp DestinationPort TargetFilename\n| rename DestinationIp AS DestIP DestinationPort AS DestPort"
+      },
+      "type": "ds.search"
+    },
+    "ds_sVnjAGiJ": {
+      "name": "Sysmon EventID Distribution search 2",
+      "options": {
+        "query": "index=silent_breach\n| stats count BY EventID\n| sort - count"
+      },
+      "type": "ds.search"
+    },
+    "ds_x3KW6wvZ": {
+      "name": "Network Connections search 3",
+      "options": {
+        "query": "index=silent_breach EventID=3\n| stats count AS \"Network Connections\""
+      },
+      "type": "ds.search"
+    }
+  },
+  "layout": {
+    "globalInputs": [
+      "input_global_trp"
+    ],
+    "layoutDefinitions": {
+      "layout_1": {
+        "options": {
+          "height": 692,
+          "width": 1440
+        },
+        "structure": [
+          {
+            "item": "viz_quRsOL3a",
+            "position": {
+              "h": 90,
+              "w": 370,
+              "x": 0,
+              "y": 0
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_aTgsBBPp",
+            "position": {
+              "h": 90,
+              "w": 370,
+              "x": 370,
+              "y": 0
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_wvg94mSq",
+            "position": {
+              "h": 220,
+              "w": 240,
+              "x": 260,
+              "y": 280
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_LXVpIC1j",
+            "position": {
+              "h": 220,
+              "w": 250,
+              "x": 500,
+              "y": 280
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_6p1263by",
+            "position": {
+              "h": 90,
+              "w": 340,
+              "x": 1100,
+              "y": 0
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_n4Wd5Rhi",
+            "position": {
+              "h": 90,
+              "w": 360,
+              "x": 740,
+              "y": 0
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_ssTOcMB5",
+            "position": {
+              "h": 190,
+              "w": 270,
+              "x": 480,
+              "y": 90
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_LcYrnZSN",
+            "position": {
+              "h": 190,
+              "w": 480,
+              "x": 0,
+              "y": 90
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_NqvVCJ4W",
+            "position": {
+              "h": 190,
+              "w": 550,
+              "x": 0,
+              "y": 500
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_faJajF2s",
+            "position": {
+              "h": 190,
+              "w": 460,
+              "x": 550,
+              "y": 500
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_NDYaaSWm",
+            "position": {
+              "h": 190,
+              "w": 430,
+              "x": 1010,
+              "y": 500
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_WNylXaFY",
+            "position": {
+              "h": 410,
+              "w": 690,
+              "x": 750,
+              "y": 90
+            },
+            "type": "block"
+          },
+          {
+            "item": "viz_vnY2DFwe",
+            "position": {
+              "h": 220,
+              "w": 260,
+              "x": 0,
+              "y": 280
+            },
+            "type": "block"
+          }
+        ],
+        "type": "absolute"
+      }
+    },
+    "options": {},
+    "tabs": {
+      "items": [
+        {
+          "label": "New tab",
+          "layoutId": "layout_1"
+        }
+      ]
+    }
+  },
+  "applicationProperties": {}
+}
