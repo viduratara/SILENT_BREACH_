@@ -18,8 +18,8 @@ Event ID 3 is collected only for shells and script hosts, and Event ID 11 only f
 ## Simulations
 | # | Scenario | Detection | Note |
 |---|---|---|---|
-| 1 | Encoded PowerShell running `whoami` | `SB - Encoded PowerShell Execution` | Alert triggered |
-| 2 | PowerShell file download from localhost | `SB - PowerShell File Download` | Alert recorded as firing |
+| 1 | Encoded PowerShell running `whoami` | `SB - Encoded PowerShell Execution` | Alert Fired |
+| 2 | PowerShell file download from localhost | `SB - PowerShell File Download` | Alert Fired|
 | 3 | Download, discovery, archive and local transfer between two processes | `SB - Multi-Stage PowerShell Activity` | Rule written after the run; found by historical search |
 
 Each simulation has its own investigation report (01–03).
