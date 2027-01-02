@@ -113,6 +113,23 @@ The following validation activities were performed:
 
 A field extraction built by hand from one sample event did not work reliably across event types. It was replaced by a generic rule (`REPORT-sysmon_data_kv`) that turns each Sysmon `<Data Name='...'>` item into a search field. A field can still be blank when an event type does not have it (Event 11 has no destination fields).
 
+`props.conf` (search app):
+
+```ini
+REPORT-sysmon_data_kv = sysmon_data_kv
+```
+
+`transforms.conf` (search app):
+
+```ini
+[sysmon_data_kv]
+REGEX = <Data Name='([^']+)'>([^<]*)</Data>
+FORMAT = $1::$2
+CLEAN_KEYS = false
+```
+
+The regex captures each field name and value. `CLEAN_KEYS = false` keeps the names exactly as Sysmon writes them.
+
 ## 8. Sysmon Event Categories
 
 | Event ID | Event | Investigation use | Collected |
