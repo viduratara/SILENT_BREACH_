@@ -91,7 +91,7 @@ Sysmon runs with my own small configuration file: `silentbreach.xml` (schema 4.9
 | 1 | Process created | Everything |
 | 5 | Process terminated | Everything |
 | 3 | Network connection | Only from `powershell.exe`, `pwsh.exe`, `cmd.exe`, `wscript.exe`, `cscript.exe`, `mshta.exe` |
-| 11 | File created | Only in `\AppData\Local\Temp\` and `\Downloads\` |
+| 11 | File created | Only in `\AppData\Local\Temp\`, `\Downloads\` and `\SilentBreach\sim3\` |
 
 I chose these on purpose. Logging every network connection and every file on an 8 GB laptop would create a lot of noise and use a lot of disk. Other event types, such as DNS queries (Event ID 22), are **not collected yet**.
 
@@ -173,7 +173,9 @@ A detection is a reason to look, not proof of an attack. Each report lists its l
 ```
 SILENT_BREACH_/
 ├── README.md
+├── dashboards/          Dashboard source
 ├── detections-rules/    Three SPL detections
 ├── docs/                01 to 09
-└── evidence/            report-01, report-02, report-03, dashboard
+├── evidence/            report-01, report-02, report-03, dashboard
+└── sysmon/              silentbreach.xml
 ```
