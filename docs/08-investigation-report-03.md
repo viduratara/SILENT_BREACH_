@@ -151,6 +151,5 @@ Event IDs 1, 3 and 11 reconstructed the chain across two processes: download, di
 | 11 | [sb3_11_splunk_network_connections_aggregated_stats.png](../evidence/report-03/sb3_11_splunk_network_connections_aggregated_stats.png) |
 | 12 | [sb3_12_splunk_receiver_process_creation.png](../evidence/report-03/sb3_12_splunk_receiver_process_creation.png) |
 | 13 | [sb3_13_splunk_receiver_process_commandline.png](../evidence/report-03/sb3_13_splunk_receiver_process_commandline.png) |
-| 14 | [sb3_14_splunk_combined_timeline_page1.png](../evidence/report-03/sb3_14_splunk_combined_timeline_page1.png) |
-| 15 | [sb3_15_splunk_combined_timeline_page2.png](../evidence/report-03/sb3_15_splunk_combined_timeline_page2.png) |
-| 16 | [sb3_16_splunk_eventid_count_summary.png](../evidence/report-03/sb3_16_splunk_eventid_count_summary.png) |
+| 14 | [sb3_14_splunk_combined_timeline_page1.png](../evidence/report-03/sb3_14_splunk_combined_timeline.png) |
+| 15 | [sb3_15_splunk_eventid_count_summary.png](../evidence/report-03/sb3_15_splunk_eventid_count_summary.png) |
