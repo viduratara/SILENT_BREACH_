@@ -25,12 +25,11 @@ Event ID 3 is collected only for shells and script hosts, and Event ID 11 only f
 Each simulation has its own investigation report (01–03).
 
 ## Dashboard
-![Dashboard](evidence/dashboard/soc-dashboard.png)
-[Dashboard notes](docs/09-soc-dashboard.md)
 
 **SILENT BREACH - SOC Investigation Dashboard** shows fired alerts, event counts and activity over time, an investigation timeline, and process, network and file details.
 
-<!-- Add dashboard screenshot here -->
+![Dashboard](evidence/dashboard/soc-dashboard.png)
+[Dashboard notes](docs/09-soc-dashboard.md)
 
 ## What I did
 - Configured Sysmon and Splunk ingestion, and fixed field extraction problems.
