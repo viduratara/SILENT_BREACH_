@@ -34,13 +34,13 @@ Sysmon was installed as a standalone utility on the Windows endpoint.
 - Service name: `Sysmon`
 - Service status: Running
 - Schema version: 4.91
-- Configuration: custom `silentbreach.xml` (the initial install used the built-in defaults)
+- Configuration: custom [silentbreach.xml](../sysmon/silentbreach.xml) (the initial install used the built-in defaults)
 
 | Event ID | Collection rule |
 |---|---|
 | 1, 5 | All process creations and terminations |
 | 3 | Only `powershell.exe`, `pwsh.exe`, `cmd.exe`, `wscript.exe`, `cscript.exe`, `mshta.exe` |
-| 11 | Only files created in Temp and Downloads folders |
+| 11 | Only files created in Temp, Downloads and `\SilentBreach\sim3\` |
 
 ### Event Channel
 
@@ -120,7 +120,7 @@ A field extraction built by hand from one sample event did not work reliably acr
 | 1 | Process Create | Execution and parent-child relationships | Yes |
 | 3 | Network Connection | Process network activity | Listed processes only |
 | 5 | Process Terminated | Process lifecycle | Yes |
-| 11 | File Create | File activity | Temp and Downloads only |
+| 11 | File Create | File activity | Temp, Downloads and `\SilentBreach\sim3\` only |
 | 22 | DNS Query | DNS activity | Not collected yet |
 
 ## 9. Challenges
