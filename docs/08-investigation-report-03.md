@@ -56,8 +56,8 @@ The receiver was launched interactively from a terminal (Fig. 12, 13).
 | Time | ID | Event | Figures |
 |---|---|---|---|
 | 15:15:42.919 | 1 | Receiver process starts | 1, 12 |
-| 15:18:36.805 | 11 | `%TEMP%\SB3` created | 15 |
-| 15:18:37.012 | 11 | `stage2.ps1` created | 2, 15 |
+| 15:18:36.805 | 11 | `%TEMP%\SB3` created | 14 |
+| 15:18:37.012 | 11 | `stage2.ps1` created | 2, 14 |
 | 15:18:38.125 | 3 | Sender connects to port 8081 (consistent with download) | 9, 11 |
 | 15:21:14.224–.327 | 1 | Discovery commands run | 6, 7 |
 | 15:21:14.391 | 11 | `recon.txt` created | 8, 14 |
@@ -151,5 +151,5 @@ Event IDs 1, 3 and 11 reconstructed the chain across two processes: download, di
 | 11 | [sb3_11_splunk_network_connections_aggregated_stats.png](../evidence/report-03/sb3_11_splunk_network_connections_aggregated_stats.png) |
 | 12 | [sb3_12_splunk_receiver_process_creation.png](../evidence/report-03/sb3_12_splunk_receiver_process_creation.png) |
 | 13 | [sb3_13_splunk_receiver_process_commandline.png](../evidence/report-03/sb3_13_splunk_receiver_process_commandline.png) |
-| 14 | [sb3_14_splunk_combined_timeline_page1.png](../evidence/report-03/sb3_14_splunk_combined_timeline.png) |
+| 14 | [sb3_14_splunk_combined_timeline.png](../evidence/report-03/sb3_14_splunk_combined_timeline.png) |
 | 15 | [sb3_15_splunk_eventid_count_summary.png](../evidence/report-03/sb3_15_splunk_eventid_count_summary.png) |
